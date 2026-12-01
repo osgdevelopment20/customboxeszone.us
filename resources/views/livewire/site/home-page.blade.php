@@ -125,7 +125,7 @@
                 <livewire:get-quote-for-product-page design="site" :with-artwork="false" />
 
                 {{-- A real Google review under the form (desktop), so the column balances the photo fan --}}
-                @php($heroReview = $googleReviews ? $googleReviews->first() : null)
+                @php $heroReview = $googleReviews ? $googleReviews->first() : null; @endphp
                 @if ($heroReview)
                     <figure class="mt-5 flex items-start gap-3 rounded-md bg-white/[0.07] p-4 ring-1 ring-white/10 backdrop-blur max-lg:hidden">
                         @if ($heroReview->reviewer_photo)
@@ -305,10 +305,10 @@
                     </div>
                     <x-site.button variant="outline" :href="route('allcategories')">All industries <x-site.icon name="arrow-right" :size="18" /></x-site.button>
                 </div>
-                @php($catCount = $homepageSubcategories->count())
+                @php $catCount = $homepageSubcategories->count(); @endphp
                 <div class="mt-12 grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-6">
                     @foreach ($homepageSubcategories as $category)
-                        @php($banner = $category->getMedia('homepage')->first())
+                        @php $banner = $category->getMedia('homepage')->first(); @endphp
                         <a href="{{ route('page', $category->slug) }}" class="group relative block aspect-[588/250] max-w-full overflow-hidden rounded-md bg-paper no-underline shadow-raise ring-1 ring-black/5 transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift {{ $catCount === 5 && $loop->index < 2 ? 'lg:col-span-3' : 'lg:col-span-2' }} {{ $catCount % 2 === 1 && $loop->last ? 'md:max-lg:col-span-2' : '' }}">
                             @if ($banner)
                                 <img src="{{ $banner->getUrl('homepage') }}" alt="{{ $category->name }}" width="588" height="250" loading="lazy" decoding="async"
@@ -397,7 +397,7 @@
         <div class="relative mt-8 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)] motion-reduce:overflow-x-auto">
             <ul class="flex w-max animate-marquee items-center gap-14 hover:[animation-play-state:paused] motion-reduce:animate-none">
                 @foreach (array_merge($brands, $brands) as $i => $brand)
-                    @php($copy = $i >= count($brands))
+                    @php $copy = $i >= count($brands); @endphp
                     <li class="flex h-16 w-[150px] shrink-0 items-center justify-center" @if ($copy) aria-hidden="true" @endif>
                         <img src="https://res.cloudinary.com/dhxnzgb0d/image/upload/w_216,f_auto,q_auto/{{ $brand }}" alt="{{ $copy ? '' : 'Brand logo ' . ($i + 1) }}" width="216" height="84" loading="lazy" decoding="async"
                              class="max-h-14 w-auto object-contain opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0">
@@ -406,6 +406,99 @@
             </ul>
         </div>
     </section>
+
+    {{-- ===================== ABOUT (homepage description from settings) ===================== --}}
+    @php
+        // The stored HTML carries literal "\n" sequences and **bold** markers from the editor; tidy them for display.
+        $about = (string) sys_settings('homepage_content');
+        $about = str_replace(['\r\n', '\n'], '', $about);
+        $about = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $about);
+        $faqs = default_faqs();
+        $email = trim((string) sys_settings('email'));
+    @endphp
+    @if (filled(strip_tags($about)))
+        <section class="py-20 lg:py-24" aria-labelledby="about-heading">
+            <div class="mx-auto grid max-w-site gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-16">
+                <div class="lg:sticky lg:top-28 lg:self-start">
+                    <p class="{{ $eyebrow }} text-orange-ink">About Custom Boxes Zone</p>
+                    <h2 id="about-heading" class="mt-3 text-display-lg text-ink">Packaging built to fit, not forced to fit</h2>
+                    <p class="mt-4 text-body-lg text-ink-muted">Custom printed boxes for startups and established brands, with local service in New York and delivery nationwide.</p>
+                    <dl class="mt-8 grid grid-cols-2 gap-3">
+                        @foreach ([['100', 'boxes minimum'], ['500k+', 'boxes a month'], ['8–12', 'day turnaround'], ['Free', 'design & 3D proof']] as [$value, $label])
+                            <div class="rounded-md bg-paper-alt p-4">
+                                <dt class="sr-only">{{ $label }}</dt>
+                                <dd class="font-display text-[26px] leading-none font-bold text-navy">{{ $value }}</dd>
+                                <dd class="mt-1.5 text-[13px] leading-[18px] text-ink-muted">{{ $label }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                    <x-site.button href="#quote" class="mt-8">Get a free quote <x-site.icon name="arrow-right" :size="18" /></x-site.button>
+                </div>
+
+                <div class="min-w-0" data-expand>
+                    <div id="about-body" data-expand-body
+                         class="cbz-prose text-ink-muted [&_h2]:text-ink [&_h3]:text-ink [&_strong]:text-ink [&>p:first-child]:text-body-lg [&>p:first-child]:text-ink data-[collapsed=true]:max-h-[560px] data-[collapsed=true]:overflow-hidden">
+                        {!! $about !!}
+                    </div>
+                    <div class="relative">
+                        <div aria-hidden="true" data-expand-fade hidden class="pointer-events-none absolute inset-x-0 bottom-full h-40 bg-linear-to-t from-paper to-transparent"></div>
+                        <button type="button" hidden data-expand-toggle aria-controls="about-body" aria-expanded="false"
+                                class="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-[15px] leading-5 font-semibold text-navy ring-1 ring-line-input transition hover:bg-navy hover:text-white hover:ring-navy">
+                            <span data-expand-label>Read more</span>
+                            <x-site.icon name="chevron-down" :size="18" class="transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ===================== FAQS ===================== --}}
+    @if (count($faqs))
+        <section class="bg-paper-alt py-20 lg:py-24" aria-labelledby="faq-heading">
+            <div class="mx-auto grid max-w-site gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-16">
+                <div class="lg:sticky lg:top-28 lg:self-start">
+                    <p class="{{ $eyebrow }} text-orange-ink">FAQs</p>
+                    <h2 id="faq-heading" class="mt-3 text-display-lg text-ink">Questions, answered</h2>
+                    <p class="mt-4 text-body-lg text-ink-muted">The questions customers ask most about turnaround, printing, samples and proofs.</p>
+
+                    <div class="relative isolate mt-8 overflow-hidden rounded-lg bg-navy-deep p-6 text-white" data-surface="dark">
+                        <div aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 -z-10 size-48 rounded-full bg-navy opacity-80 blur-2xl"></div>
+                        <p class="font-display text-[20px] leading-6 font-semibold text-white">Still have a question?</p>
+                        <p class="mt-1.5 text-body-sm text-ink-inverse-muted">Talk to a packaging specialist. We're happy to help you pick a style, stock and finish.</p>
+                        <div class="mt-5 flex flex-col gap-2.5">
+                            @if ($phone)
+                                <a href="tel:{{ $tel }}" class="inline-flex items-center gap-3 text-[15px] leading-5 font-semibold text-white no-underline hover:underline">
+                                    <span class="grid size-9 place-items-center rounded-full bg-white/10"><x-site.icon name="phone" :size="16" /></span>{{ $phone }}
+                                </a>
+                            @endif
+                            @if ($email)
+                                <a href="mailto:{{ $email }}" class="inline-flex items-center gap-3 text-[15px] leading-5 font-semibold break-all text-white no-underline hover:underline">
+                                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-white/10"><x-site.icon name="mail" :size="16" /></span>{{ $email }}
+                                </a>
+                            @endif
+                        </div>
+                        <x-site.button variant="light" size="sm" :href="route('faq')" class="mt-6">See all FAQs <x-site.icon name="arrow-right" :size="16" /></x-site.button>
+                    </div>
+                </div>
+
+                <div class="flex min-w-0 flex-col gap-3">
+                    @foreach ($faqs as $i => $faq)
+                        <details class="group rounded-md bg-paper shadow-raise ring-1 ring-line transition open:ring-navy/30" @if ($i === 0) open @endif>
+                            <summary class="flex cursor-pointer list-none items-start gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+                                <span class="mt-0.5 font-mono text-[13px] leading-6 font-semibold text-orange-ink tabular-nums">{{ sprintf('%02d', $i + 1) }}</span>
+                                <span class="min-w-0 flex-1 text-[17px] leading-6 font-semibold text-ink group-hover:text-navy">{{ $faq['question'] }}</span>
+                                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-navy-tint text-navy transition duration-200 group-open:rotate-45 group-open:bg-navy group-open:text-white" aria-hidden="true">
+                                    <x-site.icon name="plus" :size="16" :stroke="2.25" />
+                                </span>
+                            </summary>
+                            <div class="-mt-1 px-5 pb-6 pl-[52px] text-body text-ink-muted sm:px-6 sm:pl-[60px]">{!! nl2br(e($faq['answer'])) !!}</div>
+                        </details>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
     {{-- ===================== CALL TO ACTION ===================== --}}
     <section class="relative isolate overflow-hidden bg-orange">

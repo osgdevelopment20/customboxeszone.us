@@ -322,6 +322,35 @@
         });
     }
 
+    /* "Read more" for long content: [data-expand] with [data-expand-body] and [data-expand-toggle].
+       Collapsing happens only here, so without JavaScript the full text shows. */
+    function initExpand() {
+        $$('[data-expand]').forEach(function (root) {
+            var body = $('[data-expand-body]', root);
+            var btn = $('[data-expand-toggle]', root);
+            var fade = $('[data-expand-fade]', root);
+            var label = $('[data-expand-label]', root);
+            if (!body || !btn) return;
+
+            body.dataset.collapsed = 'true';
+            if (body.scrollHeight <= body.clientHeight + 48) {
+                body.dataset.collapsed = 'false';
+                return;
+            }
+            btn.hidden = false;
+            if (fade) fade.hidden = false;
+
+            btn.addEventListener('click', function () {
+                var expanded = btn.getAttribute('aria-expanded') === 'true';
+                btn.setAttribute('aria-expanded', String(!expanded));
+                body.dataset.collapsed = String(expanded);
+                if (fade) fade.hidden = !expanded;
+                if (label) label.textContent = expanded ? 'Read more' : 'Show less';
+                if (expanded) body.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            });
+        });
+    }
+
     /* Numeric-only text inputs (dimensions): strip anything but digits and one decimal point.
        Capture phase, so the value is clean before Livewire's wire:model reads it. */
     function initNumericInputs() {
@@ -345,6 +374,7 @@
         initSearch();
         initTabs();
         initCarousels();
+        initExpand();
         initNumericInputs();
     });
 })();
