@@ -1,18 +1,35 @@
 @php
+    $stats = [
+        ['500,000+', 'boxes printed every month'],
+        ['100', 'boxes minimum order'],
+        ['8–12', 'business days standard turnaround'],
+        ['3', 'production hubs: USA, UK and Middle East'],
+    ];
     $features = [
-        ['palette', 'Free design', '100% free support from our in-house designers'],
-        ['truck', 'Free shipping', 'Boxes ship flat, ready to fold'],
-        ['layers', 'Low min to start', 'From 100 boxes'],
-        ['clock', 'Quick turnaround', '8–12 business days, rush 4–6'],
-        ['ruler', 'Custom size & style', 'Any size and shape, made to your dimensions'],
-        ['tag', 'No extra charges', 'Die cutting, gluing and scoring included'],
+        ['palette', 'Free design support', 'Our in-house designers set up your artwork at no cost, from logo placement to full layouts.', 'bg-orange-tint text-orange-ink'],
+        ['package', '3D proof before printing', 'See a flat view and a 3D mock-up first. Nothing is printed until you approve it.', 'bg-teal-tint text-teal-ink'],
+        ['layers', 'Low minimum, 100 boxes', 'Start small, test your packaging, then scale up to wholesale runs.', 'bg-navy-tint text-navy'],
+        ['clock', 'Quick turnaround', '8–12 business days after proof approval, or 4–6 with rush production.', 'bg-orange-tint text-orange-ink'],
+        ['ruler', 'Any size, any style', 'Mailers, tuck ends, rigid, display and more, cut to your exact dimensions.', 'bg-teal-tint text-teal-ink'],
+        ['tag', 'No extra charges', 'Die cutting, gluing, scoring and free shipping are included in your quote.', 'bg-navy-tint text-navy'],
+    ];
+    $finishes = [
+        ['foil-stamping.jpg', 'Foil stamping', 'Premium metallic foil on logos and type for a sophisticated touch.'],
+        ['spot-uv.jpg', 'Spot UV', 'High-gloss shine on the areas you choose.'],
+        ['embossing.jpg', 'Embossing', 'Raised detail that adds depth you can feel.'],
+        ['holographic-foiling.jpg', 'Holographic foil', 'A rainbow effect that shifts from every angle.'],
+        ['soft-touch-lamination.jpg', 'Soft-touch', 'A protective lamination that prevents toner chipping.'],
+        ['kraft.jpg', 'Eco-friendly kraft', 'Natural, recyclable board with an earthy look.'],
+        ['corrugated.jpg', 'E-flute corrugated', 'Strong, cost-effective board built for shipping.'],
+        ['rigid.jpg', 'Rigid boxes', 'Thick chipboard for premium presentation.'],
+        ['debossing.jpg', 'Debossing', 'Graphics pressed into the board for a refined feel.'],
     ];
     $steps = [
-        ['Request a quote', 'Send your box size, quantity and artwork, up to 10 files.', null],
-        ['Free design & proof', 'Our in-house designers prepare a flat view and a 3D mock-up at no cost.', null],
-        ['Approve', 'Nothing is printed until you approve. Physical samples on request.', null],
-        ['Print & finish', 'CMYK or PMS printing, then die cutting, gluing and your finish.', '8–12 business days · rush 4–6'],
-        ['Ship', 'Boxes ship flat, ready to fold and fill.', null],
+        ['upload', 'Request a quote', 'Send your box size, quantity and artwork, up to 10 files.', null],
+        ['palette', 'Free design & proof', 'Our designers prepare a flat view and a 3D mock-up at no cost.', null],
+        ['circle-check', 'Approve', 'Nothing is printed until you approve. Physical samples on request.', null],
+        ['layers', 'Print & finish', 'CMYK or PMS printing, then die cutting, gluing and your finish.', '8–12 business days · rush 4–6'],
+        ['truck', 'Ship', 'Boxes ship flat, ready to fold and fill.', null],
     ];
     $rating = (float) ($overallRating ?: 4.3);
     $googleProfile = 'https://www.google.com/maps/place/Custom+Boxes+Zone+-+Custom+Packaging+Wholesale/@40.6317823,-73.968912,17z/data=!3m1!4b1!4m6!3m5!1s0x89c2458f5f0f88df:0xa323ea2a45d756d6!8m2!3d40.6317823!4d-73.9663371!16s%2Fg%2F11h6lrtrvh';
@@ -22,121 +39,235 @@
         'v1749667213/20_r3tuhl.png', 'v1749667213/19_z0w9ok.png', 'v1749667212/8_oxsy82.png', 'v1749667216/14_bfhyb0.png',
     ];
     $phone = trim((string) sys_settings('phone'));
+    $tel = preg_replace('/[^0-9+]/', '', $phone);
+
+    // Three real product photos for the hero fan (desktop).
+    $heroProducts = collect(optional($productWithCategory->first())->products)
+        ->map(fn ($p) => ['name' => $p->product_name, 'media' => $p->getMedia('product_back_image')->first() ?? $p->getMedia('product_front_image')->first()])
+        ->filter(fn ($p) => $p['media'])
+        ->take(3)
+        ->values();
+    $fan = [
+        'left-0 top-6 -rotate-6',
+        'left-[172px] top-0 rotate-2',
+        'left-[344px] top-8 rotate-[7deg]',
+    ];
+
     $eyebrow = 'font-mono text-eyebrow uppercase';
 @endphp
 <div>
-    {{-- Hero: the headline (from settings) and the quote panel --}}
-    <section class="border-b border-line bg-paper">
-        <div class="mx-auto grid max-w-site gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-14 lg:py-14 xl:gap-20">
-            <div class="flex min-w-0 flex-col gap-6 lg:pt-6">
-                <p class="{{ $eyebrow }} text-orange-ink">Custom printed packaging</p>
-                <div class="[&_h1]:text-display-xl [&_h1]:text-ink [&_p]:mt-4 [&_p]:text-body-lg [&_p]:text-ink-muted">
+    {{-- ===================== HERO ===================== --}}
+    <section class="relative isolate overflow-hidden bg-navy-deep text-ink-inverse" data-surface="dark">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+            <div class="absolute -left-48 -top-56 size-[720px] rounded-full bg-navy opacity-70 blur-3xl"></div>
+            <div class="absolute -bottom-64 right-[-12%] size-[620px] rounded-full bg-teal opacity-30 blur-3xl"></div>
+            <div class="absolute right-[30%] top-[-120px] size-[320px] rounded-full bg-orange opacity-[0.12] blur-3xl"></div>
+            <div class="absolute inset-0 [mask-image:radial-gradient(ellipse_70%_80%_at_85%_20%,black_20%,transparent_75%)]">
+                <div class="cbz-dieline-art absolute inset-0 bg-teal opacity-30"></div>
+            </div>
+        </div>
+
+        <div class="mx-auto grid max-w-site gap-12 px-4 pb-28 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-14 lg:pb-36 lg:pt-16 xl:gap-20">
+            <div class="flex min-w-0 flex-col gap-7 lg:pt-4">
+                <div class="flex flex-wrap items-center gap-2 text-[13px] leading-5 font-medium">
+                    <a href="{{ $googleProfile }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-white no-underline ring-1 ring-white/15 backdrop-blur hover:bg-white/15">
+                        <span class="flex text-orange" aria-hidden="true">
+                            @for ($s = 0; $s < 5; $s++)<x-site.icon name="star" :size="14" :stroke="1.5" class="fill-current" />@endfor
+                        </span>
+                        {{ number_format($rating, 1) }} on Google
+                    </a>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-white ring-1 ring-white/15 backdrop-blur">
+                        <x-site.icon name="package" :size="15" class="text-orange" />500,000+ boxes a month
+                    </span>
+                </div>
+
+                <div class="[&_h1]:text-display-2xl [&_h1]:text-white">
                     {!! sys_settings('header_content') !!}
                 </div>
-                <p class="max-w-[52ch] text-body-lg text-ink-muted">Full-color CMYK and PMS printing on kraft, cardstock and corrugated board, in any size, from 100 boxes.</p>
+                <span aria-hidden="true" class="-mt-2 block h-1.5 w-28 rounded-full bg-linear-to-r from-orange to-orange/0"></span>
+
+                <p class="max-w-[54ch] text-body-lg text-ink-inverse-muted">Full-color CMYK and PMS printing on kraft, cardstock, corrugated and rigid board. Any size, any style, from just 100 boxes.</p>
+
                 <ul class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-6">
-                    @foreach (['Free design support', '3D proof before printing', 'Ships flat'] as $point)
-                        <li class="inline-flex items-center gap-2 text-[15px] leading-[22px] font-medium text-ink">
-                            <span class="inline-grid size-6 place-items-center rounded-sm bg-teal-tint text-teal-ink"><x-site.icon name="check" :size="16" :stroke="2.25" /></span>
+                    @foreach (['Free design support', '3D proof before printing', 'Free shipping'] as $point)
+                        <li class="inline-flex items-center gap-2.5 text-[15px] leading-[22px] font-medium text-white">
+                            <span class="grid size-6 place-items-center rounded-full bg-teal text-white"><x-site.icon name="check" :size="14" :stroke="3" /></span>
                             {{ $point }}
                         </li>
                     @endforeach
                 </ul>
-                <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-                    <x-site.button variant="outline" :href="route('allproducts')">Browse box styles</x-site.button>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <x-site.button variant="light" :href="route('allproducts')">Browse box styles <x-site.icon name="arrow-right" :size="18" /></x-site.button>
                     @if ($phone)
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}" class="inline-flex items-center gap-2 text-body-sm text-ink-muted no-underline hover:text-ink">
-                            <x-site.icon name="phone" :size="18" class="text-navy" />
-                            or call <span class="font-mono font-semibold text-ink">{{ $phone }}</span>
-                        </a>
+                        <x-site.button variant="outline-light" :href="'tel:' . $tel"><x-site.icon name="phone" :size="18" />{{ $phone }}</x-site.button>
                     @endif
                 </div>
-                <picture class="mt-4 block w-full max-w-[460px] max-lg:hidden">
-                    <source media="(min-width: 992px)" srcset="https://res.cloudinary.com/dhxnzgb0d/image/upload/f_auto,q_auto,w_460/v1749757805/cbz-banner_ciqlmm.jpg 1x, https://res.cloudinary.com/dhxnzgb0d/image/upload/f_auto,q_auto,w_920/v1749757805/cbz-banner_ciqlmm.jpg 2x">
-                    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-                         alt="Custom Boxes Zone packaging: a printed kraft bag, rigid box, burger box and candle box" width="460" height="460"
-                         class="aspect-square h-auto w-full object-contain" fetchpriority="high" decoding="async">
-                </picture>
+
+                {{-- Product fan: real photos, desktop only --}}
+                @if ($heroProducts->count() === 3)
+                    <div class="relative mt-4 h-[290px] max-lg:hidden" aria-hidden="true">
+                        @foreach ($heroProducts as $i => $item)
+                            <figure class="absolute w-[196px] rounded-md bg-white p-2 shadow-overlay transition-transform duration-300 ease-out hover:-translate-y-2 {{ $fan[$i] }}">
+                                <img src="{{ $item['media']->getUrl('s') }}" alt="" width="180" height="180" decoding="async" class="aspect-square w-full rounded-[10px] object-cover">
+                                <figcaption class="truncate px-1 pb-1 pt-2 text-[13px] leading-5 font-semibold text-ink">{{ $item['name'] }}</figcaption>
+                            </figure>
+                        @endforeach
+                        <span class="absolute left-[508px] top-[-18px] grid size-[104px] rotate-12 place-items-center rounded-full bg-orange text-center font-display text-[14px] leading-4 font-bold text-on-orange shadow-glow ring-4 ring-navy-deep">
+                            <span>From<span class="block text-[30px] leading-8">100</span>boxes</span>
+                        </span>
+                    </div>
+                @endif
             </div>
-            <div id="quote" class="min-w-0 scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
+
+            <div id="quote" class="relative min-w-0 scroll-mt-28 lg:self-start">
+                <span class="absolute -top-3.5 right-6 z-10 rotate-2 rounded-full bg-orange px-3.5 py-1.5 text-[12px] leading-4 font-bold tracking-wide text-on-orange uppercase shadow-glow">Free · No obligation</span>
                 <livewire:get-quote-for-product-page design="site" />
             </div>
         </div>
     </section>
 
-    {{-- The six promises, divided by die-line fold rules --}}
-    <section class="border-b border-line bg-paper-alt" aria-label="Why Custom Boxes Zone">
-        <ul class="mx-auto grid max-w-site grid-cols-2 px-2 py-4 sm:grid-cols-3 sm:px-4 xl:grid-cols-6">
-            @foreach ($features as $i => [$icon, $title, $detail])
-                <li class="relative flex flex-col gap-2 px-4 py-4 sm:px-5">
-                    {{-- Fold-line divider before every item that doesn't start a row (2, 3 or 6 columns) --}}
-                    <span aria-hidden="true" class="cbz-dieline-y absolute inset-y-4 left-0 hidden {{ $i % 2 ? 'max-sm:block' : '' }} {{ $i % 3 ? 'sm:max-xl:block' : '' }} {{ $i ? 'xl:block' : '' }}"></span>
-                    <x-site.icon :name="$icon" :size="28" :stroke="1.5" class="text-navy" />
-                    <span class="text-[15px] leading-5 font-semibold text-ink">{{ $title }}</span>
-                    <span class="text-[13px] leading-[18px] text-ink-muted">{{ $detail }}</span>
-                </li>
+    {{-- ===================== STATS (overlaps the hero) ===================== --}}
+    <section class="relative z-10 -mt-16 px-4 sm:px-6 lg:-mt-20" aria-label="Custom Boxes Zone in numbers">
+        <dl class="mx-auto grid max-w-site grid-cols-2 gap-y-8 rounded-lg bg-paper px-2 py-8 shadow-card ring-1 ring-line sm:px-4 lg:grid-cols-4 lg:py-10">
+            @foreach ($stats as $i => [$value, $label])
+                <div class="relative flex flex-col-reverse justify-end gap-2 px-4 lg:px-8">
+                    @if ($i % 2 === 1 || $i === 2)
+                        <span aria-hidden="true" class="cbz-dieline-y absolute inset-y-1 left-0 {{ $i === 2 ? 'max-lg:hidden' : '' }}"></span>
+                    @endif
+                    <dt class="text-body-sm text-ink-muted">{{ $label }}</dt>
+                    <dd class="font-display text-[30px] leading-none font-bold tracking-tight text-navy tabular-nums sm:text-[44px] lg:text-[48px]">{{ $value }}</dd>
+                </div>
             @endforeach
-        </ul>
+        </dl>
     </section>
 
-    {{-- Popular packaging: tabs by category --}}
+    {{-- ===================== WHY US ===================== --}}
+    <section class="py-20 lg:py-24">
+        <div class="mx-auto max-w-site px-4 sm:px-6">
+            <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-end">
+                <div class="flex flex-col gap-3">
+                    <p class="{{ $eyebrow }} text-orange-ink">Why Custom Boxes Zone</p>
+                    <h2 class="text-display-lg text-ink">Everything included.<br class="max-sm:hidden"> Nothing hidden.</h2>
+                </div>
+                <p class="text-body-lg text-ink-muted">Free design help, a 3D proof and die cutting come with every order, so the price you're quoted is the price you pay.</p>
+            </div>
+            <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($features as [$icon, $title, $detail, $tone])
+                    <li class="group flex gap-4 rounded-md bg-paper p-5 ring-1 ring-line transition duration-300 ease-out hover:-translate-y-1 hover:shadow-card hover:ring-transparent sm:block sm:p-7">
+                        <span class="grid size-12 shrink-0 place-items-center rounded-[14px] transition-transform duration-300 group-hover:-rotate-6 sm:size-14 {{ $tone }}">
+                            <x-site.icon :name="$icon" :size="26" />
+                        </span>
+                        <div class="min-w-0">
+                            <h3 class="text-display-xs text-ink sm:mt-5">{{ $title }}</h3>
+                            <p class="mt-1.5 text-body-sm text-ink-muted sm:mt-2 sm:text-body">{{ $detail }}</p>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+
+    {{-- ===================== BESTSELLERS ===================== --}}
     @if ($productWithCategory->isNotEmpty())
-        <section class="py-14 lg:py-16">
-            <div class="mx-auto max-w-site px-4 sm:px-6">
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div class="flex flex-col gap-2">
-                        <p class="{{ $eyebrow }} text-ink-muted">Popular packaging</p>
+        <section class="bg-paper-alt py-20 lg:py-24">
+            <div class="mx-auto max-w-site px-4 sm:px-6" data-tabs>
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                    <div class="flex flex-col gap-3">
+                        <p class="{{ $eyebrow }} text-orange-ink">Bestsellers</p>
                         <h2 class="text-display-lg text-ink">Boxes our customers order most</h2>
                     </div>
-                    <x-site.button variant="text" :href="route('allproducts')">View all products <x-site.icon name="arrow-right" :size="18" /></x-site.button>
-                </div>
-
-                <div class="mt-8" data-tabs>
                     @if ($productWithCategory->count() > 1)
-                        <div role="tablist" aria-label="Product categories" class="scrollbar-none flex gap-6 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]">
+                        <div role="tablist" aria-label="Product categories" class="scrollbar-none flex gap-2 overflow-x-auto">
                             @foreach ($productWithCategory as $index => $category)
                                 <button type="button" role="tab" id="home-tab-{{ $index }}" aria-controls="home-panel-{{ $index }}"
                                         aria-selected="{{ $index === 0 ? 'true' : 'false' }}" tabindex="{{ $index === 0 ? '0' : '-1' }}"
-                                        class="relative shrink-0 cursor-pointer py-3 text-[15px] leading-[22px] font-semibold text-ink-muted hover:text-ink aria-selected:text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-navy after:opacity-0 aria-selected:after:opacity-100">
+                                        class="shrink-0 cursor-pointer rounded-full bg-paper px-4 py-2 text-[14px] leading-5 font-semibold text-ink-muted ring-1 ring-line transition hover:text-ink aria-selected:bg-navy aria-selected:text-white aria-selected:ring-navy">
                                     {{ $category->name }}
                                 </button>
                             @endforeach
                         </div>
+                    @else
+                        <x-site.button variant="outline" :href="route('allproducts')">View all products <x-site.icon name="arrow-right" :size="18" /></x-site.button>
                     @endif
-                    @foreach ($productWithCategory as $index => $category)
-                        <div @if ($productWithCategory->count() > 1) role="tabpanel" id="home-panel-{{ $index }}" aria-labelledby="home-tab-{{ $index }}" tabindex="0" @endif
-                             class="pt-8 focus-visible:outline-offset-4" @if ($index > 0) hidden @endif>
-                            @if ($category->products->isEmpty())
-                                <p class="text-body text-ink-muted">No products in {{ $category->name }} yet.</p>
-                            @else
-                                <div class="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
-                                    @foreach ($category->products as $product)
-                                        <x-site.product-card :product="$product" :category="$category->name" />
-                                    @endforeach
+                </div>
+
+                @foreach ($productWithCategory as $index => $category)
+                    <div @if ($productWithCategory->count() > 1) role="tabpanel" id="home-panel-{{ $index }}" aria-labelledby="home-tab-{{ $index }}" tabindex="0" @endif
+                         class="pt-10 focus-visible:outline-offset-4" @if ($index > 0) hidden @endif>
+                        @if ($category->products->isEmpty())
+                            <p class="text-body text-ink-muted">No products in {{ $category->name }} yet.</p>
+                        @else
+                            <div class="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
+                                @foreach ($category->products->take(8) as $product)
+                                    <x-site.product-card :product="$product" :category="$category->name" />
+                                @endforeach
+                            </div>
+                            @if ($category->products->count() > 8)
+                                <div class="mt-10 flex justify-center">
+                                    <x-site.button variant="outline" :href="route('page', $category->slug)">See all {{ $category->products->count() }} {{ $category->name }} <x-site.icon name="arrow-right" :size="18" /></x-site.button>
                                 </div>
                             @endif
-                        </div>
-                    @endforeach
-                </div>
+                        @endif
+                    </div>
+                @endforeach
             </div>
         </section>
     @endif
 
-    {{-- How it works --}}
-    <section class="border-y border-line bg-paper-alt py-14 lg:py-16">
+    {{-- ===================== FINISHES ===================== --}}
+    <section class="relative isolate overflow-hidden bg-navy-deep py-20 text-white lg:py-24" data-surface="dark">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+            <div class="absolute -right-40 -top-40 size-[560px] rounded-full bg-navy opacity-70 blur-3xl"></div>
+            <div class="absolute -bottom-56 -left-40 size-[520px] rounded-full bg-orange opacity-[0.14] blur-3xl"></div>
+        </div>
         <div class="mx-auto max-w-site px-4 sm:px-6">
-            <div class="flex max-w-2xl flex-col gap-2">
-                <p class="{{ $eyebrow }} text-ink-muted">How it works</p>
-                <h2 class="text-display-lg text-ink">From quote to your door in five steps</h2>
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                <div class="flex max-w-2xl flex-col gap-3">
+                    <p class="{{ $eyebrow }} text-orange">Finishes &amp; materials</p>
+                    <h2 class="text-display-lg text-white">Finishes that get your box noticed</h2>
+                    <p class="text-body-lg text-ink-inverse-muted">Foil, spot UV, embossing and more, on kraft, corrugated or rigid board. Ask for any of them in your quote.</p>
+                </div>
+                <x-site.button variant="light" href="#quote">Add a finish to my quote <x-site.icon name="arrow-right" :size="18" /></x-site.button>
             </div>
-            <ol class="mt-10 grid gap-6 lg:grid-cols-5">
-                @foreach ($steps as $i => [$title, $text, $meta])
-                    <li class="relative flex flex-col gap-2 max-lg:min-h-12 max-lg:pl-16 {{ $loop->last ? '' : 'after:absolute after:bg-[repeating-linear-gradient(90deg,var(--color-teal)_0_8px,transparent_8px_14px)] max-lg:after:bg-[repeating-linear-gradient(180deg,var(--color-teal)_0_8px,transparent_8px_14px)] after:left-14 after:-right-4 after:top-[23px] after:h-0.5 max-lg:after:left-[23px] max-lg:after:right-auto max-lg:after:top-14 max-lg:after:-bottom-4 max-lg:after:h-auto max-lg:after:w-0.5' }}">
-                        <span class="z-[1] grid size-12 place-items-center rounded-sm bg-navy font-mono text-[16px] leading-none font-semibold text-ink-inverse tabular-nums max-lg:absolute max-lg:left-0 max-lg:top-0 lg:mb-2" aria-hidden="true">{{ sprintf('%02d', $i + 1) }}</span>
-                        <h3 class="text-display-xs text-ink">{{ $title }}</h3>
-                        <p class="text-body-sm text-ink-muted">{{ $text }}</p>
+            <div class="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+                @foreach ($finishes as $i => [$file, $title, $text])
+                    <figure class="group relative overflow-hidden rounded-md bg-navy ring-1 ring-white/10 {{ $i === 0 ? 'col-span-2 aspect-[4/3] lg:row-span-2 lg:aspect-auto' : 'aspect-[4/3]' }}">
+                        <img src="{{ asset('frontend/product-cards/' . $file) }}" alt="{{ $title }} sample" width="1038" height="833" loading="lazy" decoding="async"
+                             class="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105">
+                        <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-navy-deep from-5% via-navy-deep/70 via-35% to-transparent to-75%"></div>
+                        <figcaption class="absolute inset-x-0 bottom-0 p-4 lg:p-5 {{ $i === 0 ? 'lg:p-8' : '' }}">
+                            <p class="font-display font-semibold text-white {{ $i === 0 ? 'text-[22px] leading-7 lg:text-display-md' : 'text-[17px] leading-6' }}">{{ $title }}</p>
+                            <p class="mt-1 text-[13px] leading-[18px] text-white/75 {{ $i === 0 ? 'lg:max-w-sm lg:text-body' : 'max-sm:hidden' }}">{{ $text }}</p>
+                        </figcaption>
+                    </figure>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ===================== HOW IT WORKS ===================== --}}
+    <section class="py-20 lg:py-24">
+        <div class="mx-auto max-w-site px-4 sm:px-6">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                <div class="flex max-w-2xl flex-col gap-3">
+                    <p class="{{ $eyebrow }} text-orange-ink">How it works</p>
+                    <h2 class="text-display-lg text-ink">From idea to doorstep in five steps</h2>
+                </div>
+                <x-site.button variant="outline" href="#quote">Start with a quote <x-site.icon name="arrow-right" :size="18" /></x-site.button>
+            </div>
+            <ol class="relative mt-12 grid gap-5 lg:grid-cols-5">
+                <span aria-hidden="true" class="cbz-dieline absolute inset-x-[10%] top-[51px] max-lg:hidden"></span>
+                @foreach ($steps as $i => [$icon, $title, $text, $meta])
+                    <li class="relative flex flex-col rounded-md bg-paper p-6 shadow-raise ring-1 ring-line">
+                        <div class="flex items-center justify-between">
+                            <span class="grid size-14 place-items-center rounded-full bg-navy text-white ring-8 ring-paper"><x-site.icon :name="$icon" :size="24" /></span>
+                            <span class="font-display text-[44px] leading-none font-bold text-navy-tint" aria-hidden="true">{{ sprintf('%02d', $i + 1) }}</span>
+                        </div>
+                        <h3 class="mt-5 text-display-xs text-ink">{{ $title }}</h3>
+                        <p class="mt-2 text-body-sm text-ink-muted">{{ $text }}</p>
                         @if ($meta)
-                            <p class="font-mono text-[12px] leading-[18px] font-medium text-teal-ink">{{ $meta }}</p>
+                            <p class="mt-3 inline-flex self-start rounded-full bg-teal-tint px-2.5 py-1 font-mono text-[11.5px] leading-4 font-medium text-teal-ink">{{ $meta }}</p>
                         @endif
                     </li>
                 @endforeach
@@ -144,25 +275,31 @@
         </div>
     </section>
 
-    {{-- Shop by category --}}
+    {{-- ===================== SHOP BY CATEGORY ===================== --}}
     @if ($homepageSubcategories->isNotEmpty())
-        <section class="py-14 lg:py-16">
+        <section class="bg-paper-alt py-20 lg:py-24">
             <div class="mx-auto max-w-site px-4 sm:px-6">
-                <div class="flex flex-col gap-2">
-                    <p class="{{ $eyebrow }} text-ink-muted">Shop by category</p>
-                    <h2 class="text-display-lg text-ink">Packaging for every product</h2>
+                <div class="flex flex-wrap items-end justify-between gap-6">
+                    <div class="flex flex-col gap-3">
+                        <p class="{{ $eyebrow }} text-orange-ink">Shop by category</p>
+                        <h2 class="text-display-lg text-ink">Packaging for every product</h2>
+                    </div>
+                    <x-site.button variant="outline" :href="route('allcategories')">All industries <x-site.icon name="arrow-right" :size="18" /></x-site.button>
                 </div>
-                <div class="mt-8 grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+                @php($catCount = $homepageSubcategories->count())
+                <div class="mt-12 grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-6">
                     @foreach ($homepageSubcategories as $category)
                         @php($banner = $category->getMedia('homepage')->first())
-                        <a href="{{ route('page', $category->slug) }}" class="group relative block aspect-[588/250] max-w-full overflow-hidden rounded-md bg-paper-alt no-underline">
+                        <a href="{{ route('page', $category->slug) }}" class="group relative block aspect-[588/250] max-w-full overflow-hidden rounded-md bg-paper no-underline shadow-raise ring-1 ring-black/5 transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift {{ $catCount === 5 && $loop->index < 2 ? 'lg:col-span-3' : 'lg:col-span-2' }} {{ $catCount % 2 === 1 && $loop->last ? 'md:max-lg:col-span-2' : '' }}">
                             @if ($banner)
                                 <img src="{{ $banner->getUrl('homepage') }}" alt="{{ $category->name }}" width="588" height="250" loading="lazy" decoding="async"
-                                     class="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                                     class="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
                             @endif
-                            <span class="absolute inset-y-0 left-0 flex w-1/2 flex-col justify-center gap-2 p-5">
+                            <span class="absolute inset-y-0 left-0 flex w-1/2 flex-col justify-center gap-3 p-5">
                                 <span class="font-display text-display-xs text-ink">{{ $category->name }}</span>
-                                <span class="inline-flex items-center gap-1 text-label text-navy group-hover:underline">Shop now <x-site.icon name="arrow-right" :size="16" class="transition-transform duration-150 group-hover:translate-x-0.5" /></span>
+                                <span class="inline-flex items-center gap-1.5 self-start rounded-full bg-navy px-3.5 py-1.5 text-[13px] leading-5 font-semibold text-white transition-colors group-hover:bg-orange group-hover:text-on-orange">
+                                    Shop now <x-site.icon name="arrow-right" :size="14" :stroke="2.25" />
+                                </span>
                             </span>
                         </a>
                     @endforeach
@@ -171,51 +308,59 @@
         </section>
     @endif
 
-    {{-- Reviews --}}
-    <section class="border-t border-line bg-paper-alt py-14 lg:py-16" data-carousel>
-        <div class="mx-auto max-w-site px-4 sm:px-6">
-            <div class="flex flex-wrap items-end justify-between gap-6">
-                <div class="flex flex-col gap-3">
-                    <p class="{{ $eyebrow }} text-ink-muted">Reviews</p>
-                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                        <span class="font-display text-[40px] leading-none font-bold text-ink tabular-nums">{{ number_format($rating, 1) }}</span>
-                        <span class="inline-flex gap-0.5 text-orange-ink" role="img" aria-label="Rated {{ number_format($rating, 1) }} out of 5">
-                            @for ($s = 1; $s <= 5; $s++)
-                                <x-site.icon name="star" :size="20" :stroke="1.5" class="{{ $s <= floor($rating) ? 'fill-current' : '' }}" />
-                            @endfor
-                        </span>
-                        <span class="text-body-sm text-ink-muted">Based on 40 Google reviews</span>
-                    </div>
+    {{-- ===================== REVIEWS ===================== --}}
+    <section class="py-20 lg:py-24" data-carousel>
+        <div class="mx-auto grid max-w-site gap-6 px-4 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-8">
+            <div class="relative isolate flex flex-col overflow-hidden rounded-lg bg-navy-deep p-8 text-white" data-surface="dark">
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+                    <div class="absolute -right-24 -top-24 size-72 rounded-full bg-navy opacity-80 blur-3xl"></div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <x-site.button variant="text" :href="$googleProfile" target="_blank" rel="noopener">Review us on Google</x-site.button>
-                    @if ($googleReviews && $googleReviews->count() > 1)
-                        <button type="button" class="inline-grid size-11 cursor-pointer place-items-center rounded-sm border border-line-input bg-paper text-ink hover:border-navy disabled:cursor-default disabled:opacity-40" aria-label="Previous reviews" data-carousel-prev><x-site.icon name="chevron-left" /></button>
-                        <button type="button" class="inline-grid size-11 cursor-pointer place-items-center rounded-sm border border-line-input bg-paper text-ink hover:border-navy disabled:cursor-default disabled:opacity-40" aria-label="Next reviews" data-carousel-next><x-site.icon name="chevron-right" /></button>
+                <p class="{{ $eyebrow }} text-orange">Reviews</p>
+                <h2 class="mt-3 text-display-md text-white">What our customers say</h2>
+                <div class="mt-8 flex items-end gap-2">
+                    <span class="font-display text-[72px] leading-[0.85] font-bold tabular-nums">{{ number_format($rating, 1) }}</span>
+                    <span class="pb-1 text-body text-ink-inverse-muted">/ 5</span>
+                </div>
+                <span class="mt-3 inline-flex gap-1 text-orange" role="img" aria-label="Rated {{ number_format($rating, 1) }} out of 5">
+                    @for ($s = 1; $s <= 5; $s++)
+                        <x-site.icon name="star" :size="22" :stroke="1.5" class="{{ $s <= floor($rating) ? 'fill-current' : '' }}" />
+                    @endfor
+                </span>
+                <p class="mt-2 text-body-sm text-ink-inverse-muted">Based on 40 Google reviews</p>
+                <div class="mt-auto flex flex-wrap items-center gap-3 pt-8">
+                    <x-site.button variant="light" size="sm" :href="$googleProfile" target="_blank" rel="noopener">Review us on Google</x-site.button>
+                    @if ($googleReviews && $googleReviews->count() > 2)
+                        <div class="ml-auto flex gap-2">
+                            <button type="button" class="inline-grid size-10 cursor-pointer place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20 disabled:cursor-default disabled:opacity-35" aria-label="Previous reviews" data-carousel-prev><x-site.icon name="chevron-left" /></button>
+                            <button type="button" class="inline-grid size-10 cursor-pointer place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20 disabled:cursor-default disabled:opacity-35" aria-label="Next reviews" data-carousel-next><x-site.icon name="chevron-right" /></button>
+                        </div>
                     @endif
                 </div>
             </div>
 
             @if ($googleReviews && $googleReviews->count())
-                <ul class="scrollbar-none mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto sm:gap-6" data-carousel-track>
+                <ul class="scrollbar-none flex min-w-0 snap-x snap-mandatory gap-5 overflow-x-auto pb-2" data-carousel-track>
                     @foreach ($googleReviews as $review)
-                        <li class="shrink-0 basis-[85%] snap-start sm:basis-[calc((100%_-_24px)/2)] lg:basis-[calc((100%_-_48px)/3)]">
-                            <figure class="flex h-full flex-col gap-4 rounded-md border border-line bg-paper p-6">
-                                <span class="inline-flex gap-0.5 text-orange-ink" role="img" aria-label="Rated {{ (int) $review->rating }} out of 5">
-                                    @for ($s = 1; $s <= 5; $s++)
-                                        <x-site.icon name="star" :size="18" :stroke="1.5" class="{{ $s <= $review->rating ? 'fill-current' : '' }}" />
-                                    @endfor
-                                </span>
-                                <blockquote class="line-clamp-6 text-body text-ink">{{ $review->review_text }}</blockquote>
-                                <a href="{{ route('review.detail', $review->id) }}" class="text-body-sm font-medium text-navy underline underline-offset-[3px] hover:decoration-2">Read the full review</a>
-                                <figcaption class="mt-auto flex items-center gap-3 border-t border-line pt-4">
+                        <li class="shrink-0 basis-[85%] snap-start sm:basis-[calc((100%_-_20px)/2)]">
+                            <figure class="flex h-full flex-col rounded-md bg-paper p-7 shadow-raise ring-1 ring-line">
+                                <div class="flex items-center justify-between">
+                                    <span class="inline-flex gap-0.5 text-orange-ink" role="img" aria-label="Rated {{ (int) $review->rating }} out of 5">
+                                        @for ($s = 1; $s <= 5; $s++)
+                                            <x-site.icon name="star" :size="18" :stroke="1.5" class="{{ $s <= $review->rating ? 'fill-current' : '' }}" />
+                                        @endfor
+                                    </span>
+                                    <svg aria-hidden="true" width="36" height="28" viewBox="0 0 36 28" class="text-orange-tint"><path fill="currentColor" d="M0 28V16.8C0 7.4 5 1.8 14.4 0l1.6 4.4C10.6 6 8.2 9 7.8 13.4H15V28H0Zm21 0V16.8C21 7.4 26 1.8 35.4 0L37 4.4C31.6 6 29.2 9 28.8 13.4H36V28H21Z"/></svg>
+                                </div>
+                                <blockquote class="mt-5 line-clamp-6 text-body text-ink">{{ $review->review_text }}</blockquote>
+                                <a href="{{ route('review.detail', $review->id) }}" class="mt-3 text-body-sm font-medium text-navy underline underline-offset-[3px] hover:decoration-2">Read the full review</a>
+                                <figcaption class="mt-auto flex items-center gap-3 border-t border-line pt-5">
                                     @if ($review->reviewer_photo)
-                                        <img src="{{ $review->reviewer_photo }}" alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer" class="size-10 rounded-full object-cover">
+                                        <img src="{{ $review->reviewer_photo }}" alt="" width="44" height="44" loading="lazy" referrerpolicy="no-referrer" class="size-11 rounded-full object-cover ring-2 ring-white shadow-raise">
                                     @else
-                                        <span class="grid size-10 place-items-center rounded-full bg-navy-tint text-[14px] leading-none font-semibold text-navy" aria-hidden="true">{{ Str::upper(Str::substr($review->reviewer_name, 0, 2)) }}</span>
+                                        <span class="grid size-11 place-items-center rounded-full bg-navy-tint text-[14px] leading-none font-semibold text-navy" aria-hidden="true">{{ Str::upper(Str::substr($review->reviewer_name, 0, 2)) }}</span>
                                     @endif
-                                    <span>
-                                        <span class="block text-[15px] leading-5 font-semibold text-ink">{{ $review->reviewer_name }}</span>
+                                    <span class="min-w-0">
+                                        <span class="block truncate text-[15px] leading-5 font-semibold text-ink">{{ $review->reviewer_name }}</span>
                                         <span class="block text-[13px] leading-[18px] text-ink-muted">Google review</span>
                                     </span>
                                 </figcaption>
@@ -227,28 +372,36 @@
         </div>
     </section>
 
-    {{-- Brands --}}
-    <section class="border-t border-line py-12" aria-labelledby="brands-heading">
-        <div class="mx-auto max-w-site px-4 sm:px-6">
-            <h2 id="brands-heading" class="{{ $eyebrow }} font-mono text-ink-muted">Brands we've packaged for</h2>
-            <ul class="scrollbar-none mt-6 flex snap-x gap-4 overflow-x-auto lg:grid lg:grid-cols-6 lg:gap-6">
-                @foreach ($brands as $i => $brand)
-                    <li class="flex h-20 w-[160px] shrink-0 snap-start items-center justify-center rounded-md border border-line bg-paper px-4 lg:w-auto">
-                        <img src="https://res.cloudinary.com/dhxnzgb0d/image/upload/w_216,f_auto,q_auto/{{ $brand }}" alt="Brand logo {{ $i + 1 }}" width="216" height="84" loading="lazy" decoding="async" class="max-h-14 w-auto object-contain">
+    {{-- ===================== BRANDS MARQUEE ===================== --}}
+    <section class="border-y border-line bg-paper py-12" aria-labelledby="brands-heading">
+        <h2 id="brands-heading" class="px-4 text-center font-mono text-eyebrow text-ink-muted uppercase">Trusted by brands like</h2>
+        <div class="relative mt-8 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)] motion-reduce:overflow-x-auto">
+            <ul class="flex w-max animate-marquee items-center gap-14 hover:[animation-play-state:paused] motion-reduce:animate-none">
+                @foreach (array_merge($brands, $brands) as $i => $brand)
+                    @php($copy = $i >= count($brands))
+                    <li class="flex h-16 w-[150px] shrink-0 items-center justify-center" @if ($copy) aria-hidden="true" @endif>
+                        <img src="https://res.cloudinary.com/dhxnzgb0d/image/upload/w_216,f_auto,q_auto/{{ $brand }}" alt="{{ $copy ? '' : 'Brand logo ' . ($i + 1) }}" width="216" height="84" loading="lazy" decoding="async"
+                             class="max-h-14 w-auto object-contain opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0">
                     </li>
                 @endforeach
             </ul>
         </div>
     </section>
 
-    {{-- Closing call to action --}}
-    <section class="bg-navy-tint">
-        <div class="mx-auto flex max-w-site flex-col items-start gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center md:justify-between">
-            <div class="flex max-w-2xl flex-col gap-2">
-                <h2 class="text-display-md text-ink">Not sure which box you need?</h2>
-                <p class="text-body-lg text-ink-muted">Tell us what you're packaging. We'll recommend a style, stock and finish, and send a free 3D proof.</p>
+    {{-- ===================== CALL TO ACTION ===================== --}}
+    <section class="relative isolate overflow-hidden bg-orange">
+        <div aria-hidden="true" class="cbz-dieline-art absolute inset-0 -z-10 bg-navy-deep opacity-[0.14]"></div>
+        <div class="mx-auto flex max-w-site flex-col gap-8 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:py-20">
+            <div class="max-w-2xl">
+                <h2 class="text-display-lg text-navy-deep">Ready to see your box?</h2>
+                <p class="mt-3 text-body-lg text-navy-deep">Send your size and quantity. We'll reply with pricing and a free 3D proof, no obligation.</p>
             </div>
-            <x-site.button href="#quote" size="lg">Get a quote <x-site.icon name="arrow-right" :size="18" /></x-site.button>
+            <div class="flex flex-wrap gap-3">
+                <x-site.button variant="secondary" size="lg" href="#quote" class="bg-navy-deep hover:bg-navy">Get my free quote <x-site.icon name="arrow-right" :size="18" /></x-site.button>
+                @if ($phone)
+                    <x-site.button variant="outline" size="lg" :href="'tel:' . $tel" class="border-navy-deep bg-transparent text-navy-deep hover:bg-white/25"><x-site.icon name="phone" :size="18" />{{ $phone }}</x-site.button>
+                @endif
+            </div>
         </div>
     </section>
 </div>

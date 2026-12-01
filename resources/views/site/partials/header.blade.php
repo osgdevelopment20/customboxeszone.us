@@ -7,7 +7,7 @@
 {{-- Utility bar: one true promise, phone and email. Desktop only. --}}
 <div class="bg-navy-deep max-lg:hidden" data-surface="dark">
     <div class="mx-auto flex min-h-9 max-w-site items-center justify-between gap-4 px-6 text-[13px] leading-[18px] text-ink-inverse-muted">
-        <p>100% free design support · 3D proof before printing</p>
+        <p class="inline-flex items-center gap-2"><span class="inline-block size-1.5 rounded-full bg-orange" aria-hidden="true"></span>Free design support · 3D proof before printing · Free shipping</p>
         <ul class="flex items-center gap-6">
             @if ($phone)
                 <li><a href="tel:{{ $tel }}" class="inline-flex items-center gap-2 text-ink-inverse no-underline hover:underline"><x-site.icon name="phone" :size="16" />{{ $phone }}</a></li>
@@ -30,7 +30,7 @@
             <label for="site-search" class="sr-only">Search for packaging boxes</label>
             <x-site.icon name="search" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input id="site-search" name="search" type="search" autocomplete="off" placeholder="Search for packaging boxes"
-                   class="cbz-input bg-paper-alt pl-11"
+                   class="cbz-input rounded-full border-transparent bg-paper-alt pl-11 hover:border-line-input"
                    role="combobox" aria-expanded="false" aria-controls="site-search-results" aria-autocomplete="list"
                    data-search-input data-endpoint="{{ route('search') }}">
             <ul id="site-search-results" role="listbox" aria-label="Suggestions" hidden
@@ -41,7 +41,7 @@
         <div class="ml-auto flex items-center gap-1 lg:gap-4">
             @livewire('cart-counter', ['design' => 'site'], key('site-cart-counter'))
             <x-site.button :href="route('get.quotes')" class="max-lg:hidden">Get a quote</x-site.button>
-            <button type="button" class="inline-grid size-11 place-items-center rounded-sm text-ink hover:bg-paper-alt lg:hidden"
+            <button type="button" class="inline-grid size-11 place-items-center rounded-full text-ink hover:bg-paper-alt lg:hidden"
                     aria-label="Open menu" aria-controls="site-drawer" aria-expanded="false" data-drawer-open>
                 <x-site.icon name="menu" :size="24" />
             </button>
@@ -75,7 +75,7 @@
         @if ($menu['groups']->isNotEmpty())
             <div id="mega-{{ $menu['id'] }}" class="absolute inset-x-0 top-full" hidden data-megamenu-panel>
                 <div class="mx-auto max-w-site px-6 pt-2">
-                    <div class="grid grid-cols-[minmax(0,1fr)_240px] gap-8 rounded-md border border-line bg-paper p-8 shadow-overlay">
+                    <div class="grid grid-cols-[minmax(0,1fr)_240px] gap-8 rounded-lg bg-paper p-8 shadow-overlay ring-1 ring-black/5">
                         <div class="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-x-6 gap-y-8">
                             @foreach ($menu['groups'] as $group)
                                 <div>
@@ -90,10 +90,10 @@
                                 </div>
                             @endforeach
                         </div>
-                        <aside class="flex flex-col gap-3 self-start rounded-md bg-navy-tint p-6">
-                            <p class="font-display text-display-xs text-ink">Don't see your box?</p>
-                            <p class="text-body-sm text-ink">We make any size and shape from 100 boxes, with free design support and a 3D proof.</p>
-                            <x-site.button variant="outline" size="sm" :href="route('get.quotes')" class="self-start">Describe your box</x-site.button>
+                        <aside class="flex flex-col gap-3 self-start rounded-md bg-navy-deep p-6 text-white" data-surface="dark">
+                            <p class="font-display text-display-xs text-white">Don't see your box?</p>
+                            <p class="text-body-sm text-ink-inverse-muted">We make any size and shape from 100 boxes, with free design support and a 3D proof.</p>
+                            <x-site.button variant="light" size="sm" :href="route('get.quotes')" class="self-start">Describe your box</x-site.button>
                         </aside>
                     </div>
                 </div>
@@ -108,7 +108,7 @@
     <div class="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-paper shadow-overlay" role="dialog" aria-modal="true" aria-label="Menu">
         <div class="flex items-center justify-between border-b border-line px-4 py-3">
             <img src="{{ $logo }}" alt="" width="120" height="45" class="h-auto w-[120px]" loading="lazy">
-            <button type="button" class="inline-grid size-11 place-items-center rounded-sm text-ink hover:bg-paper-alt" aria-label="Close menu" data-drawer-close>
+            <button type="button" class="inline-grid size-11 place-items-center rounded-full text-ink hover:bg-paper-alt" aria-label="Close menu" data-drawer-close>
                 <x-site.icon name="x" :size="24" />
             </button>
         </div>

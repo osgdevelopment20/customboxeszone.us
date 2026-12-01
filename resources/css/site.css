@@ -55,6 +55,10 @@
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
   --text-*: initial;
+  --text-display-2xl: 68px;
+  --text-display-2xl--line-height: 70px;
+  --text-display-2xl--letter-spacing: -0.025em;
+  --text-display-2xl--font-weight: 700;
   --text-display-xl: 60px;
   --text-display-xl--line-height: 60px;
   --text-display-xl--letter-spacing: -0.02em;
@@ -104,15 +108,25 @@
   --text-spec-lg--line-height: 24px;
   --text-spec-lg--font-weight: 500;
 
-  /* Shape and elevation */
+  /* Shape and elevation: soft, friendly corners and layered depth */
   --radius-*: initial;
-  --radius-sm: 3px;
-  --radius-md: 6px;
-  --radius-lg: 12px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
 
   --shadow-*: initial;
-  --shadow-raise: 0 1px 2px rgba(14, 42, 60, 0.06), 0 4px 12px rgba(14, 42, 60, 0.08);
-  --shadow-overlay: 0 12px 32px rgba(14, 42, 60, 0.18);
+  --shadow-raise: 0 1px 2px rgba(14, 42, 60, 0.05), 0 6px 16px rgba(14, 42, 60, 0.08);
+  --shadow-card: 0 1px 2px rgba(14, 42, 60, 0.04), 0 12px 32px -8px rgba(14, 42, 60, 0.14);
+  --shadow-lift: 0 2px 4px rgba(14, 42, 60, 0.06), 0 24px 48px -12px rgba(14, 42, 60, 0.28);
+  --shadow-overlay: 0 24px 64px -12px rgba(8, 26, 38, 0.45);
+  --shadow-glow: 0 10px 30px -8px rgba(233, 136, 59, 0.6);
+
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
 
   /* Layout: Bootstrap-equivalent breakpoints, as in the design system */
   --breakpoint-sm: 576px;
@@ -183,6 +197,8 @@
 @layer base {
   @media (width < 768px) {
     :root {
+      --text-display-2xl: 42px;
+      --text-display-2xl--line-height: 44px;
       --text-display-xl: 40px;
       --text-display-xl--line-height: 42px;
       --text-display-lg: 34px;
@@ -232,6 +248,17 @@
     appearance: none;
     padding-right: 40px;
     cursor: pointer;
+  }
+
+  /* Decorative die-line pattern: a carton's flat layout, cut lines solid and fold lines dashed.
+     It is a mask, so the line color is the element's background: bg-teal on navy, bg-navy-deep on orange. */
+  .cbz-dieline-art {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='270' viewBox='0 0 360 270' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M90 90h180v90H90z'/%3E%3Cpath d='M90 90V30a10 10 0 0 1 10-10h70a10 10 0 0 1 10 10v60M180 180v60a10 10 0 0 1-10 10h-70a10 10 0 0 1-10-10v-60M270 90l30 12v66l-30 12'/%3E%3Cpath stroke-dasharray='6 5' d='M180 90v90M90 90h90M90 180h90M270 90v90'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='270' viewBox='0 0 360 270' fill='none' stroke='%23000' stroke-width='1.5'%3E%3Cpath d='M90 90h180v90H90z'/%3E%3Cpath d='M90 90V30a10 10 0 0 1 10-10h70a10 10 0 0 1 10 10v60M180 180v60a10 10 0 0 1-10 10h-70a10 10 0 0 1-10-10v-60M270 90l30 12v66l-30 12'/%3E%3Cpath stroke-dasharray='6 5' d='M180 90v90M90 90h90M90 180h90M270 90v90'/%3E%3C/svg%3E");
+    -webkit-mask-size: 360px 270px;
+    mask-size: 360px 270px;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
   }
 
   /* Die-line: the dashed fold line, the system's one ornament. */

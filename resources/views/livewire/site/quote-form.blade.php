@@ -4,11 +4,13 @@
 @endphp
 <div>
     <form wire:submit.prevent="saveQuote" novalidate
-          class="flex flex-col gap-6 rounded-lg border border-line bg-paper p-5 shadow-raise sm:p-8">
-        <div class="flex flex-col gap-2">
-            <p class="font-mono text-eyebrow text-orange-ink uppercase">Free quote</p>
-            <h2 class="text-display-sm text-ink">Get an instant custom quote</h2>
-            <p class="text-body-sm text-ink-muted">Free design support and a 3D proof before anything is printed.</p>
+          class="flex flex-col gap-6 rounded-lg bg-paper p-5 text-ink shadow-overlay ring-1 ring-black/5 sm:p-8">
+        <div class="flex items-start gap-4">
+            <span class="grid size-12 shrink-0 place-items-center rounded-[14px] bg-orange-tint text-orange-ink"><x-site.icon name="package" :size="26" /></span>
+            <div class="flex flex-col gap-1">
+                <h2 class="text-display-sm text-ink">Get an instant custom quote</h2>
+                <p class="text-body-sm text-ink-muted">Free design support and a 3D proof before anything is printed.</p>
+            </div>
         </div>
 
         @if (session()->has('error'))
@@ -42,7 +44,7 @@
                         @foreach (['inches' => 'in', 'cm' => 'cm', 'mm' => 'mm'] as $value => $label)
                             <label class="relative block">
                                 <input type="radio" name="q-units" value="{{ $value }}" wire:model="units" class="peer absolute inset-0 size-full cursor-pointer opacity-0" aria-label="{{ $value }}">
-                                <span class="block min-w-10 rounded-[2px] px-2.5 py-1 text-center font-mono text-[13px] leading-5 font-medium text-ink-muted peer-[:not(:checked):hover]:bg-paper-alt peer-checked:bg-navy peer-checked:text-ink-inverse peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy">{{ $label }}</span>
+                                <span class="block min-w-10 rounded-[7px] px-2.5 py-1 text-center font-mono text-[13px] leading-5 font-medium text-ink-muted peer-[:not(:checked):hover]:bg-paper-alt peer-checked:bg-navy peer-checked:text-ink-inverse peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy">{{ $label }}</span>
                             </label>
                         @endforeach
                     </div>
@@ -75,10 +77,10 @@
             {{-- Artwork upload: the dashed teal border is the die-line fold line --}}
             <div class="flex min-w-0 flex-col gap-2 sm:col-span-2">
                 <span class="text-label text-ink">Artwork</span>
-                <label class="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border-2 border-dashed border-teal bg-paper px-4 py-5 text-center transition-colors duration-150 hover:border-navy hover:bg-navy-tint focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-navy">
+                <label class="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border-2 border-dashed border-teal bg-teal-tint/40 px-4 py-5 text-center transition-colors duration-150 hover:border-navy hover:bg-navy-tint focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-navy">
                     <input type="file" wire:model="art_design" multiple accept=".ai,.pdf,.psd,.cdr,.svg,.png,.jpg,.jpeg,.gif,.webp"
                            class="absolute inset-0 size-full cursor-pointer opacity-0" aria-describedby="q-art-types">
-                    <x-site.icon name="upload" :size="28" class="text-teal-ink" />
+                    <span class="grid size-11 place-items-center rounded-full bg-paper text-teal-ink shadow-raise"><x-site.icon name="upload" :size="22" /></span>
                     <span class="text-[15px] leading-[22px] font-semibold text-ink">
                         <span wire:loading.remove wire:target="art_design">Drop your artwork here or <span class="text-navy underline underline-offset-[3px]">browse files</span></span>
                         <span wire:loading wire:target="art_design">Uploading…</span>
@@ -94,7 +96,7 @@
                     <ul class="flex flex-col gap-2">
                         @foreach ($art_design as $i => $file)
                             @php($fileError = $errors->first('art_design.' . $i))
-                            <li class="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-3 rounded-sm border border-line py-2 pl-3 pr-2" wire:key="art-{{ $i }}">
+                            <li class="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-3 rounded-sm bg-paper-alt py-2 pl-3 pr-2" wire:key="art-{{ $i }}">
                                 <x-site.icon :name="$fileError ? 'circle-x' : 'circle-check'" class="{{ $fileError ? 'text-danger' : 'text-success' }}" />
                                 <span class="min-w-0">
                                     <span class="block font-mono text-[13px] leading-5 font-medium break-all text-ink">{{ method_exists($file, 'getClientOriginalName') ? $file->getClientOriginalName() : 'File ' . ($i + 1) }}</span>
@@ -102,7 +104,7 @@
                                         {{ $fileError ?: (method_exists($file, 'getSize') ? number_format($file->getSize() / 1048576, 1) . ' MB · Uploaded' : 'Uploaded') }}
                                     </span>
                                 </span>
-                                <button type="button" wire:click="removeArtwork({{ $i }})" class="inline-grid size-9 cursor-pointer place-items-center rounded-sm text-ink-muted hover:bg-paper-alt hover:text-ink"
+                                <button type="button" wire:click="removeArtwork({{ $i }})" class="inline-grid size-9 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-paper hover:text-ink"
                                         aria-label="Remove {{ method_exists($file, 'getClientOriginalName') ? $file->getClientOriginalName() : 'file' }}">
                                     <x-site.icon name="x" />
                                 </button>
