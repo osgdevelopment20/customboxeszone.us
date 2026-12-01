@@ -67,7 +67,7 @@
             </div>
         </div>
 
-        <div class="mx-auto grid max-w-site gap-12 px-4 pb-28 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-14 lg:pb-36 lg:pt-16 xl:gap-20">
+        <div class="mx-auto grid max-w-site gap-12 px-4 pb-28 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-14 lg:pb-36 lg:pt-12 xl:gap-20">
             <div class="flex min-w-0 flex-col gap-7 lg:pt-4">
                 <div class="flex flex-wrap items-center gap-2 text-[13px] leading-5 font-medium">
                     <a href="{{ $googleProfile }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-white no-underline ring-1 ring-white/15 backdrop-blur hover:bg-white/15">
@@ -123,6 +123,25 @@
             <div id="quote" class="relative min-w-0 scroll-mt-28 lg:self-start">
                 <span class="absolute -top-3.5 right-6 z-10 rotate-2 rounded-full bg-orange px-3.5 py-1.5 text-[12px] leading-4 font-bold tracking-wide text-on-orange uppercase shadow-glow">Free · No obligation</span>
                 <livewire:get-quote-for-product-page design="site" :with-artwork="false" />
+
+                {{-- A real Google review under the form (desktop), so the column balances the photo fan --}}
+                @php($heroReview = $googleReviews ? $googleReviews->first() : null)
+                @if ($heroReview)
+                    <figure class="mt-5 flex items-start gap-3 rounded-md bg-white/[0.07] p-4 ring-1 ring-white/10 backdrop-blur max-lg:hidden">
+                        @if ($heroReview->reviewer_photo)
+                            <img src="{{ $heroReview->reviewer_photo }}" alt="" width="40" height="40" loading="lazy" referrerpolicy="no-referrer" class="size-10 shrink-0 rounded-full object-cover ring-2 ring-white/20">
+                        @else
+                            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-white/15 text-[13px] font-semibold text-white" aria-hidden="true">{{ Str::upper(Str::substr($heroReview->reviewer_name, 0, 2)) }}</span>
+                        @endif
+                        <div class="min-w-0">
+                            <span class="flex text-orange" role="img" aria-label="Rated {{ (int) $heroReview->rating }} out of 5">
+                                @for ($s = 1; $s <= 5; $s++)<x-site.icon name="star" :size="13" :stroke="1.5" class="{{ $s <= $heroReview->rating ? 'fill-current' : '' }}" />@endfor
+                            </span>
+                            <blockquote class="mt-1 line-clamp-2 text-[14px] leading-5 text-white">“{{ $heroReview->review_text }}”</blockquote>
+                            <figcaption class="mt-1.5 text-[12px] leading-4 text-ink-inverse-muted">{{ $heroReview->reviewer_name }} · Google review</figcaption>
+                        </div>
+                    </figure>
+                @endif
             </div>
         </div>
     </section>

@@ -4,14 +4,16 @@
         <input id="q-email" class="cbz-input" ...>
     </x-site.field>
     The control should set aria-invalid and aria-describedby="{for}-error" / "{for}-hint" itself.
+    size="sm" tightens the label for compact forms such as the homepage quote panel.
 --}}
-@props(['label' => null, 'for' => null, 'required' => false, 'hint' => null, 'error' => null])
-<div {{ $attributes->merge(['class' => 'flex min-w-0 flex-col gap-2']) }}>
+@props(['label' => null, 'for' => null, 'required' => false, 'hint' => null, 'error' => null, 'size' => 'md'])
+@php($sm = $size === 'sm')
+<div {{ $attributes->merge(['class' => 'flex min-w-0 flex-col ' . ($sm ? 'gap-1.5' : 'gap-2')]) }}>
     @if ($label)
-        <label @if ($for) for="{{ $for }}" @endif class="flex items-baseline justify-between gap-2 text-label text-ink">
+        <label @if ($for) for="{{ $for }}" @endif class="flex items-baseline justify-between gap-2 text-ink {{ $sm ? 'text-[13px] leading-[18px] font-semibold' : 'text-label' }}">
             <span>{{ $label }}</span>
             @if ($required)
-                <span class="text-[13px] leading-5 font-normal text-ink-muted">Required</span>
+                <span class="{{ $sm ? 'text-[12px] leading-4' : 'text-[13px] leading-5' }} font-normal text-ink-muted">Required</span>
             @endif
         </label>
     @endif
