@@ -54,12 +54,12 @@
     <div class="mx-auto max-w-site px-6">
         <ul class="flex items-center gap-8">
             @foreach ($menus as $menu)
-                @if ($menu['groups']->isNotEmpty())
+                @if (count($menu['groups']))
                     <li>
                         <button type="button" class="{{ $navLink }} group cursor-pointer aria-expanded:text-navy aria-expanded:after:opacity-100"
                                 aria-expanded="false" aria-controls="mega-{{ $menu['id'] }}" data-megamenu-trigger>
                             {{ $menu['label'] }}
-                            <x-site.icon name="chevron-down" :size="16" class="text-ink-muted transition-transform duration-150 group-aria-expanded:rotate-180 group-aria-expanded:text-navy" />
+                            <x-site.icon name="chevron-down" :size="16" class="text-ink-muted transition-transform duration-200 group-aria-expanded:rotate-180 group-aria-expanded:text-navy" />
                         </button>
                     </li>
                 @endif
@@ -72,35 +72,103 @@
     </div>
 
     @foreach ($menus as $menu)
-        @if ($menu['groups']->isNotEmpty())
-            <div id="mega-{{ $menu['id'] }}" class="absolute inset-x-0 top-full" hidden data-megamenu-panel>
-                <div class="mx-auto max-w-site px-6 pt-2">
-                    <div class="grid grid-cols-[minmax(0,1fr)_240px] gap-8 rounded-lg bg-paper p-8 shadow-overlay ring-1 ring-black/5">
-                        <div class="grid grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-x-6 gap-y-8">
-                            @foreach ($menu['groups'] as $group)
-                                <div>
-                                    <h3 class="mb-3 font-mono text-eyebrow uppercase">
-                                        <a href="{{ route('page', $group->slug) }}" class="text-navy no-underline hover:underline">{{ $group->name }}</a>
-                                    </h3>
-                                    <ul class="flex flex-col gap-2">
-                                        @foreach ($group->categories as $sub)
-                                            <li><a href="{{ route('page', $sub->slug) }}" class="text-body-sm text-ink no-underline hover:text-navy hover:underline">{{ $sub->name }}</a></li>
+        @if (count($menu['groups']))
+            @php
+                $firstSub = collect($menu['groups'][0]['subs'])->firstWhere('preview') ?? $menu['groups'][0]['subs'][0];
+            @endphp
+            <div id="mega-{{ $menu['id'] }}" data-megamenu-panel data-open="false"
+                 class="invisible absolute inset-x-0 top-full -translate-y-2 opacity-0 transition duration-200 ease-out data-[open=true]:visible data-[open=true]:translate-y-0 data-[open=true]:opacity-100">
+                <div class="mx-auto max-w-site px-6 pt-3">
+                    <div class="grid min-h-[400px] grid-cols-[256px_minmax(0,1fr)_300px] overflow-hidden rounded-lg bg-paper shadow-overlay ring-1 ring-black/5" data-mega-rail>
+
+                        {{-- Group rail: hover or focus switches the list --}}
+                        <div class="flex flex-col gap-1 bg-paper-alt p-3">
+                            <p class="px-3 pb-1 pt-2 font-mono text-eyebrow text-ink-muted uppercase">{{ $menu['label'] }}</p>
+                            <div role="tablist" aria-orientation="vertical" aria-label="{{ $menu['label'] }}" class="flex flex-col gap-1">
+                                @foreach ($menu['groups'] as $gi => $group)
+                                    <button type="button" role="tab" id="mega-{{ $menu['id'] }}-tab-{{ $gi }}" aria-controls="mega-{{ $menu['id'] }}-pane-{{ $gi }}"
+                                            aria-selected="{{ $gi === 0 ? 'true' : 'false' }}" tabindex="{{ $gi === 0 ? '0' : '-1' }}" data-mega-group
+                                            class="group/tab flex cursor-pointer items-center justify-between gap-3 rounded-[12px] px-3 py-2.5 text-left text-ink-muted transition duration-150 hover:bg-white/60 hover:text-ink aria-selected:bg-paper aria-selected:text-navy aria-selected:shadow-raise">
+                                        <span class="min-w-0">
+                                            <span class="block truncate text-[15px] leading-5 font-semibold">{{ $group['name'] }}</span>
+                                            <span class="block text-[12px] leading-4 text-ink-muted">{{ count($group['subs']) }} {{ Str::plural('style', count($group['subs'])) }}</span>
+                                        </span>
+                                        <x-site.icon name="chevron-right" :size="16" :stroke="2" class="shrink-0 -translate-x-1 text-orange opacity-0 transition duration-150 group-aria-selected/tab:translate-x-0 group-aria-selected/tab:opacity-100" />
+                                    </button>
+                                @endforeach
+                            </div>
+                            <div class="mt-auto rounded-[12px] bg-navy-deep p-4 text-white" data-surface="dark">
+                                <p class="font-display text-[17px] leading-6 font-semibold text-white">Don't see your box?</p>
+                                <p class="mt-1 text-[13px] leading-[18px] text-ink-inverse-muted">We make any size and shape, from 100 boxes.</p>
+                                <a href="{{ route('get.quotes') }}" class="mt-3 inline-flex items-center gap-1.5 text-[13px] leading-5 font-semibold text-orange no-underline hover:underline">Describe your box <x-site.icon name="arrow-right" :size="14" :stroke="2" /></a>
+                            </div>
+                        </div>
+
+                        {{-- Styles in the selected group --}}
+                        <div class="flex min-w-0 flex-col px-7 py-6">
+                            @foreach ($menu['groups'] as $gi => $group)
+                                <div role="tabpanel" id="mega-{{ $menu['id'] }}-pane-{{ $gi }}" aria-labelledby="mega-{{ $menu['id'] }}-tab-{{ $gi }}" data-mega-pane @if ($gi > 0) hidden @endif>
+                                    <div class="flex items-end justify-between gap-4 border-b border-line pb-4">
+                                        <div>
+                                            <p class="font-mono text-eyebrow text-orange-ink uppercase">{{ count($group['subs']) }} {{ Str::plural('style', count($group['subs'])) }}</p>
+                                            <h3 class="mt-1 text-display-sm text-ink">{{ $group['name'] }}</h3>
+                                        </div>
+                                        <a href="{{ $group['url'] }}" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] leading-5 font-semibold text-navy no-underline ring-1 ring-line transition hover:bg-navy hover:text-white hover:ring-navy">View all <x-site.icon name="arrow-right" :size="16" /></a>
+                                    </div>
+                                    <ul class="mt-4 grid grid-cols-2 gap-x-3 gap-y-1">
+                                        @foreach ($group['subs'] as $sub)
+                                            <li>
+                                                <a href="{{ $sub['url'] }}" data-mega-item data-preview="{{ $sub['preview'] }}" data-name="{{ $sub['name'] }}"
+                                                   class="group/item flex items-center gap-3 rounded-[12px] p-2 no-underline transition duration-150 hover:bg-paper-alt focus-visible:bg-paper-alt">
+                                                    <span class="size-12 shrink-0 overflow-hidden rounded-[10px] bg-paper-alt ring-1 ring-line">
+                                                        @if ($sub['thumb'])
+                                                            <img src="{{ $sub['thumb'] }}" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-300 group-hover/item:scale-110">
+                                                        @else
+                                                            <x-site.icon name="package" :size="22" class="m-auto mt-3 text-line-input" />
+                                                        @endif
+                                                    </span>
+                                                    <span class="min-w-0 flex-1 text-[15px] leading-5 font-medium text-ink transition-colors group-hover/item:text-navy">{{ $sub['name'] }}</span>
+                                                    <x-site.icon name="arrow-right" :size="16" :stroke="2" class="shrink-0 -translate-x-1 text-orange opacity-0 transition duration-150 group-hover/item:translate-x-0 group-hover/item:opacity-100 group-focus-visible/item:translate-x-0 group-focus-visible/item:opacity-100" />
+                                                </a>
+                                            </li>
                                         @endforeach
                                     </ul>
                                 </div>
                             @endforeach
+                            <ul class="mt-auto flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-[13px] leading-5 text-ink-muted">
+                                <li class="inline-flex items-center gap-2"><x-site.icon name="palette" :size="16" class="text-teal-ink" />Free design support</li>
+                                <li class="inline-flex items-center gap-2"><x-site.icon name="package" :size="16" class="text-teal-ink" />3D proof before printing</li>
+                                <li class="inline-flex items-center gap-2"><x-site.icon name="layers" :size="16" class="text-teal-ink" />From 100 boxes</li>
+                            </ul>
                         </div>
-                        <aside class="flex flex-col gap-3 self-start rounded-md bg-navy-deep p-6 text-white" data-surface="dark">
-                            <p class="font-display text-display-xs text-white">Don't see your box?</p>
-                            <p class="text-body-sm text-ink-inverse-muted">We make any size and shape from 100 boxes, with free design support and a 3D proof.</p>
-                            <x-site.button variant="light" size="sm" :href="route('get.quotes')" class="self-start">Describe your box</x-site.button>
-                        </aside>
+
+                        {{-- Preview: follows the style under the pointer --}}
+                        <div class="relative m-3 ml-0 overflow-hidden rounded-[14px] bg-navy-deep" data-surface="dark" aria-hidden="true">
+                            @if ($firstSub['preview'])
+                                <img src="{{ $firstSub['preview'] }}" alt="" width="440" height="440" loading="lazy" decoding="async" data-mega-preview-img
+                                     class="absolute inset-0 size-full object-cover transition duration-300 ease-out">
+                            @else
+                                <img src="" alt="" hidden data-mega-preview-img class="absolute inset-0 size-full object-cover transition duration-300 ease-out">
+                            @endif
+                            <div class="absolute inset-0 bg-linear-to-t from-navy-deep from-10% via-navy-deep/40 via-45% to-transparent"></div>
+                            <div class="absolute inset-x-0 bottom-0 p-5">
+                                <p class="font-mono text-eyebrow text-orange uppercase">Featured style</p>
+                                <p class="mt-1.5 font-display text-[22px] leading-7 font-semibold text-white" data-mega-preview-name>{{ $firstSub['name'] }}</p>
+                                <a href="{{ $firstSub['url'] }}" tabindex="-1" data-mega-preview-link class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] leading-5 font-semibold text-navy-deep no-underline transition hover:bg-orange hover:text-on-orange">
+                                    Shop now <x-site.icon name="arrow-right" :size="14" :stroke="2" />
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         @endif
     @endforeach
 </nav>
+
+{{-- Dims the page under an open mega menu (site.js toggles data-open) --}}
+<div class="pointer-events-none invisible fixed inset-0 z-20 bg-navy-deep/25 opacity-0 backdrop-blur-[2px] transition duration-200 data-[open=true]:pointer-events-auto data-[open=true]:visible data-[open=true]:opacity-100 max-lg:hidden"
+     data-open="false" data-megamenu-backdrop aria-hidden="true"></div>
 
 {{-- Mobile drawer --}}
 <div id="site-drawer" class="fixed inset-0 z-50 lg:hidden" hidden data-drawer>
@@ -114,7 +182,7 @@
         </div>
         <nav class="flex-1 overflow-y-auto px-4" aria-label="Mobile">
             @foreach ($menus as $menu)
-                @if ($menu['groups']->isNotEmpty())
+                @if (count($menu['groups']))
                     <details class="group border-b border-line">
                         <summary class="flex cursor-pointer list-none items-center justify-between py-4 text-title text-ink [&::-webkit-details-marker]:hidden">
                             {{ $menu['label'] }}
@@ -123,10 +191,17 @@
                         <div class="flex flex-col gap-5 pb-5">
                             @foreach ($menu['groups'] as $group)
                                 <div>
-                                    <a href="{{ route('page', $group->slug) }}" class="font-mono text-eyebrow uppercase text-navy no-underline">{{ $group->name }}</a>
-                                    <ul class="mt-2 flex flex-col gap-2">
-                                        @foreach ($group->categories as $sub)
-                                            <li><a href="{{ route('page', $sub->slug) }}" class="block py-1 text-body text-ink no-underline">{{ $sub->name }}</a></li>
+                                    <a href="{{ $group['url'] }}" class="font-mono text-eyebrow text-navy uppercase no-underline">{{ $group['name'] }}</a>
+                                    <ul class="mt-2 flex flex-col gap-1">
+                                        @foreach ($group['subs'] as $sub)
+                                            <li>
+                                                <a href="{{ $sub['url'] }}" class="flex items-center gap-3 rounded-[10px] py-1.5 text-body text-ink no-underline">
+                                                    <span class="size-9 shrink-0 overflow-hidden rounded-[8px] bg-paper-alt ring-1 ring-line">
+                                                        @if ($sub['thumb'])<img src="{{ $sub['thumb'] }}" alt="" width="36" height="36" loading="lazy" class="size-full object-cover">@endif
+                                                    </span>
+                                                    {{ $sub['name'] }}
+                                                </a>
+                                            </li>
                                         @endforeach
                                     </ul>
                                 </div>

@@ -23,39 +23,137 @@
         update();
     }
 
-    /* Mega menus: click to open, Escape or an outside click to close. One open at a time. */
+    /* Mega menus: open on hover (with a short intent delay) or click, close on Escape,
+       an outside click or leaving the menu. One open at a time; the page dims behind it. */
     function initMegaMenu() {
         var root = $('[data-megamenu]');
         if (!root) return;
         var triggers = $$('[data-megamenu-trigger]', root);
+        var backdrop = $('[data-megamenu-backdrop]');
+        var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        var openTimer = null, closeTimer = null;
 
-        var close = function (except) {
-            triggers.forEach(function (t) {
-                if (t === except) return;
-                t.setAttribute('aria-expanded', 'false');
-                var panel = document.getElementById(t.getAttribute('aria-controls'));
-                if (panel) panel.hidden = true;
-            });
+        var panelFor = function (t) { return document.getElementById(t.getAttribute('aria-controls')); };
+        var current = function () { return triggers.filter(function (t) { return t.getAttribute('aria-expanded') === 'true'; })[0]; };
+
+        var setOpen = function (trigger, isOpen) {
+            var panel = panelFor(trigger);
+            trigger.setAttribute('aria-expanded', String(isOpen));
+            if (panel) panel.dataset.open = String(isOpen);
+        };
+        var closeAll = function () {
+            triggers.forEach(function (t) { setOpen(t, false); });
+            if (backdrop) backdrop.dataset.open = 'false';
+        };
+        var open = function (trigger) {
+            triggers.forEach(function (t) { if (t !== trigger) setOpen(t, false); });
+            setOpen(trigger, true);
+            if (backdrop) backdrop.dataset.open = 'true';
         };
 
         triggers.forEach(function (trigger) {
-            var panel = document.getElementById(trigger.getAttribute('aria-controls'));
+            var panel = panelFor(trigger);
             trigger.addEventListener('click', function () {
-                var open = trigger.getAttribute('aria-expanded') === 'true';
-                close(trigger);
-                trigger.setAttribute('aria-expanded', String(!open));
-                if (panel) panel.hidden = open;
+                window.clearTimeout(openTimer);
+                if (trigger.getAttribute('aria-expanded') === 'true') closeAll(); else open(trigger);
             });
+            trigger.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown' && panel) {
+                    e.preventDefault();
+                    open(trigger);
+                    var tab = $('[data-mega-group][aria-selected="true"]', panel);
+                    if (tab) tab.focus();
+                }
+            });
+            if (canHover) {
+                trigger.addEventListener('mouseenter', function () {
+                    window.clearTimeout(closeTimer);
+                    window.clearTimeout(openTimer);
+                    openTimer = window.setTimeout(function () { open(trigger); }, current() ? 0 : 120);
+                });
+                trigger.addEventListener('mouseleave', function () { window.clearTimeout(openTimer); });
+            }
         });
 
-        document.addEventListener('click', function (e) {
-            if (!root.contains(e.target)) close();
-        });
+        if (canHover) {
+            root.addEventListener('mouseenter', function () { window.clearTimeout(closeTimer); });
+            root.addEventListener('mouseleave', function () {
+                window.clearTimeout(openTimer);
+                closeTimer = window.setTimeout(closeAll, 220);
+            });
+        }
+
+        document.addEventListener('click', function (e) { if (!root.contains(e.target)) closeAll(); });
         document.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape') return;
-            var open = triggers.filter(function (t) { return t.getAttribute('aria-expanded') === 'true'; })[0];
-            close();
-            if (open) open.focus();
+            var t = current();
+            closeAll();
+            if (t) t.focus();
+        });
+        root.addEventListener('focusout', function (e) {
+            if (e.relatedTarget && !root.contains(e.relatedTarget)) closeAll();
+        });
+
+        // Group rail and preview inside each panel.
+        $$('[data-mega-rail]', root).forEach(function (rail) {
+            var tabs = $$('[data-mega-group]', rail);
+            var img = $('[data-mega-preview-img]', rail);
+            var name = $('[data-mega-preview-name]', rail);
+            var link = $('[data-mega-preview-link]', rail);
+
+            var preview = function (item) {
+                if (!item) return;
+                if (name) name.textContent = item.dataset.name;
+                if (link) link.href = item.href;
+                if (!img) return;
+                var src = item.dataset.preview;
+                if (!src) { img.hidden = true; return; }
+                img.hidden = false;
+                if (img.getAttribute('src') === src) { img.style.opacity = '1'; return; }
+                img.loading = 'eager';
+                img.style.opacity = '0';
+                img.onload = img.onerror = function () { img.style.opacity = '1'; };
+                img.src = src;
+                if (img.complete) img.style.opacity = '1';
+            };
+
+            var select = function (tab, focus) {
+                tabs.forEach(function (t) {
+                    var on = t === tab;
+                    t.setAttribute('aria-selected', String(on));
+                    t.tabIndex = on ? 0 : -1;
+                    var p = document.getElementById(t.getAttribute('aria-controls'));
+                    if (p) p.hidden = !on;
+                });
+                if (focus) tab.focus();
+                var pane = document.getElementById(tab.getAttribute('aria-controls'));
+                var items = pane ? $$('[data-mega-item]', pane) : [];
+                preview(items.filter(function (i) { return i.dataset.preview; })[0] || items[0]);
+            };
+
+            tabs.forEach(function (tab, i) {
+                tab.addEventListener('click', function () { select(tab); });
+                tab.addEventListener('focus', function () { if (tab.getAttribute('aria-selected') !== 'true') select(tab); });
+                if (canHover) tab.addEventListener('mouseenter', function () { select(tab); });
+                tab.addEventListener('keydown', function (e) {
+                    var next = null;
+                    if (e.key === 'ArrowDown') next = tabs[(i + 1) % tabs.length];
+                    if (e.key === 'ArrowUp') next = tabs[(i - 1 + tabs.length) % tabs.length];
+                    if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        var pane = document.getElementById(tab.getAttribute('aria-controls'));
+                        var first = pane && $('[data-mega-item]', pane);
+                        if (first) first.focus();
+                        return;
+                    }
+                    if (next) { e.preventDefault(); select(next, true); }
+                });
+            });
+
+            $$('[data-mega-item]', rail).forEach(function (item) {
+                item.addEventListener('mouseenter', function () { preview(item); });
+                item.addEventListener('focus', function () { preview(item); });
+            });
         });
     }
 
