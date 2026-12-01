@@ -39,6 +39,14 @@ class indexController extends Controller
             $results = Product::query()
                 ->where("product_name", "LIKE", "%{$search}%")->limit(20)->get();
 
+            // The redesigned header asks for JSON; the legacy header still takes the HTML list below.
+            if ($request->wantsJson()) {
+                return response()->json($results->map(fn ($product) => [
+                    'name' => $product->product_name,
+                    'url' => route('page', $product->slug),
+                ])->values());
+            }
+
             $output = '<ul class="dropdown-menu " style="display: block;position: absolute;left: 0; max-height: 280px;overflow-x: auto;">';
             foreach ($results as $product) {
 

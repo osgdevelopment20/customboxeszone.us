@@ -167,3 +167,16 @@ if (! function_exists('upload_url')) {
         return Storage::disk('public')->url($path);
     }
 }
+
+if (! function_exists('versioned_asset')) {
+    /**
+     * asset() with the file's modification time appended, so a re-uploaded
+     * stylesheet or script is fetched fresh past Cloudflare and browser caches.
+     */
+    function versioned_asset(string $path): string
+    {
+        $file = public_path($path);
+
+        return asset($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+    }
+}

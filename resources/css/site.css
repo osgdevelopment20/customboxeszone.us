@@ -1,0 +1,272 @@
+/*
+ * Custom Boxes Zone — site stylesheet (Tailwind CSS v4).
+ *
+ * Build:  npm run css:build   →  public/assets/css/site.css (committed; the server has no Node)
+ * Watch:  npm run css:dev
+ *
+ * Tokens mirror the design system: https://claude.ai/artifact/6vprtrG2nq9tCeMoFiu62i
+ * Only templates that use the new layout are scanned, so legacy markup
+ * never leaks classes into this file.
+ */
+@import "tailwindcss" source(none);
+
+@source "../views/site";
+@source "../views/components/site";
+@source "../views/livewire/site";
+@source "../../public/assets/js/site.js";
+
+@theme {
+  /* Colors: the brand palette replaces Tailwind's default palette. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-paper: #ffffff;
+  --color-paper-alt: #f3f6f8;
+  --color-line: #d9e2e8;
+  --color-line-input: #7c8f9c;
+  --color-ink: #132430;
+  --color-ink-muted: #4a5d6b;
+  --color-ink-inverse: #ffffff;
+  --color-ink-inverse-muted: #b4c7d4;
+
+  --color-navy: #225775;
+  --color-navy-deep: #0e2a3c;
+  --color-navy-tint: #e5eef4;
+  --color-orange: #e9883b;
+  --color-orange-hover: #df7a29;
+  --color-orange-ink: #a3500c;
+  --color-orange-tint: #fdeedf;
+  --color-on-orange: #0e2a3c;
+  --color-teal: #3c8f97;
+  --color-teal-ink: #28707a;
+  --color-teal-tint: #e1f0f1;
+
+  --color-success: #1c6e46;
+  --color-success-tint: #e2f2e9;
+  --color-warning: #8a5300;
+  --color-warning-tint: #fff1d6;
+  --color-danger: #b3261e;
+  --color-danger-tint: #fce9e7;
+
+  /* Type */
+  --font-display: "League Spartan", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --text-*: initial;
+  --text-display-xl: 60px;
+  --text-display-xl--line-height: 60px;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-xl--font-weight: 700;
+  --text-display-lg: 44px;
+  --text-display-lg--line-height: 46px;
+  --text-display-lg--letter-spacing: -0.015em;
+  --text-display-lg--font-weight: 700;
+  --text-display-md: 32px;
+  --text-display-md--line-height: 36px;
+  --text-display-md--letter-spacing: -0.01em;
+  --text-display-md--font-weight: 700;
+  --text-display-sm: 24px;
+  --text-display-sm--line-height: 28px;
+  --text-display-sm--letter-spacing: -0.005em;
+  --text-display-sm--font-weight: 600;
+  --text-display-xs: 20px;
+  --text-display-xs--line-height: 24px;
+  --text-display-xs--font-weight: 600;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 26px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 22px;
+  --text-title: 17px;
+  --text-title--line-height: 24px;
+  --text-title--font-weight: 600;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-label--font-weight: 600;
+  --text-button: 15px;
+  --text-button--line-height: 20px;
+  --text-button--font-weight: 600;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 500;
+  --text-eyebrow: 12px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--font-weight: 600;
+  --text-spec: 13px;
+  --text-spec--line-height: 20px;
+  --text-spec--font-weight: 500;
+  --text-spec-lg: 16px;
+  --text-spec-lg--line-height: 24px;
+  --text-spec-lg--font-weight: 500;
+
+  /* Shape and elevation */
+  --radius-*: initial;
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+
+  --shadow-*: initial;
+  --shadow-raise: 0 1px 2px rgba(14, 42, 60, 0.06), 0 4px 12px rgba(14, 42, 60, 0.08);
+  --shadow-overlay: 0 12px 32px rgba(14, 42, 60, 0.18);
+
+  /* Layout: Bootstrap-equivalent breakpoints, as in the design system */
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-2xl: 1400px;
+
+  --container-site: 1240px;
+  --container-measure: 68ch;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 96px;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 26px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  /* One focus style everywhere: a 2px navy ring, 2px clear of the element. */
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+  [data-surface="dark"] :focus-visible {
+    outline-color: var(--color-white);
+  }
+
+  ::selection {
+    background-color: var(--color-navy-tint);
+    color: var(--color-ink);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Responsive display sizes: one step down below the md breakpoint. */
+@layer base {
+  @media (width < 768px) {
+    :root {
+      --text-display-xl: 40px;
+      --text-display-xl--line-height: 42px;
+      --text-display-lg: 34px;
+      --text-display-lg--line-height: 38px;
+      --text-display-md: 26px;
+      --text-display-md--line-height: 30px;
+    }
+  }
+}
+
+@layer components {
+  /* Form controls: shared by every Livewire form. */
+  .cbz-input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-line-input);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font: 400 16px/22px var(--font-sans);
+    transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+  }
+  .cbz-input::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+  .cbz-input:hover {
+    border-color: var(--color-ink-muted);
+  }
+  .cbz-input:focus,
+  .cbz-input:focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 1px;
+    border-color: var(--color-navy);
+  }
+  .cbz-input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    box-shadow: inset 0 0 0 1px var(--color-danger);
+  }
+  textarea.cbz-input {
+    min-height: 96px;
+    resize: vertical;
+  }
+  select.cbz-input {
+    appearance: none;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
+  /* Die-line: the dashed fold line, the system's one ornament. */
+  .cbz-dieline {
+    height: 2px;
+    border: 0;
+    background: repeating-linear-gradient(90deg, var(--color-teal) 0 8px, transparent 8px 14px);
+  }
+  .cbz-dieline-y {
+    width: 2px;
+    background: repeating-linear-gradient(180deg, var(--color-teal) 0 8px, transparent 8px 14px);
+  }
+
+  /* Long-form content written in the admin editor (descriptions, policies, blog posts). */
+  .cbz-prose {
+    max-width: var(--container-measure);
+    color: var(--color-ink);
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .cbz-prose > * + * { margin-top: 1em; }
+  .cbz-prose h2 { margin-top: 1.75em; font-size: 26px; line-height: 30px; font-weight: 700; color: var(--color-ink); }
+  .cbz-prose h3 { margin-top: 1.5em; font-size: 20px; line-height: 24px; font-weight: 600; color: var(--color-ink); }
+  .cbz-prose a { color: var(--color-navy); text-decoration: underline; }
+  .cbz-prose ul { list-style: disc; padding-left: 1.25em; }
+  .cbz-prose ol { list-style: decimal; padding-left: 1.25em; }
+  .cbz-prose li + li { margin-top: 0.35em; }
+  .cbz-prose strong { font-weight: 600; }
+  .cbz-prose img { border-radius: var(--radius-md); }
+  .cbz-prose table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .cbz-prose th, .cbz-prose td { border-bottom: 1px solid var(--color-line); padding: 8px 12px 8px 0; text-align: left; }
+}
+
+/* Header search suggestions are rendered by site.js. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}

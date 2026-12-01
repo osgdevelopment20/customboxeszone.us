@@ -1,0 +1,252 @@
+/*
+ * Custom Boxes Zone — site behaviour for the redesigned layout.
+ * Plain JavaScript, no dependencies. Loaded with `defer`.
+ */
+(function () {
+    'use strict';
+
+    var $ = function (sel, root) { return (root || document).querySelector(sel); };
+    var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+    /* Sticky header: add a shadow once it is stuck to the top. */
+    function initStickyHeader() {
+        var header = $('[data-site-header]');
+        if (!header) return;
+        var ticking = false;
+        var update = function () {
+            header.dataset.stuck = String(window.scrollY > 0 && header.getBoundingClientRect().top <= 0);
+            ticking = false;
+        };
+        window.addEventListener('scroll', function () {
+            if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+        }, { passive: true });
+        update();
+    }
+
+    /* Mega menus: click to open, Escape or an outside click to close. One open at a time. */
+    function initMegaMenu() {
+        var root = $('[data-megamenu]');
+        if (!root) return;
+        var triggers = $$('[data-megamenu-trigger]', root);
+
+        var close = function (except) {
+            triggers.forEach(function (t) {
+                if (t === except) return;
+                t.setAttribute('aria-expanded', 'false');
+                var panel = document.getElementById(t.getAttribute('aria-controls'));
+                if (panel) panel.hidden = true;
+            });
+        };
+
+        triggers.forEach(function (trigger) {
+            var panel = document.getElementById(trigger.getAttribute('aria-controls'));
+            trigger.addEventListener('click', function () {
+                var open = trigger.getAttribute('aria-expanded') === 'true';
+                close(trigger);
+                trigger.setAttribute('aria-expanded', String(!open));
+                if (panel) panel.hidden = open;
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!root.contains(e.target)) close();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            var open = triggers.filter(function (t) { return t.getAttribute('aria-expanded') === 'true'; })[0];
+            close();
+            if (open) open.focus();
+        });
+    }
+
+    /* Mobile drawer */
+    function initDrawer() {
+        var drawer = $('[data-drawer]');
+        var opener = $('[data-drawer-open]');
+        if (!drawer || !opener) return;
+
+        var open = function () {
+            drawer.hidden = false;
+            opener.setAttribute('aria-expanded', 'true');
+            document.documentElement.style.overflow = 'hidden';
+            var first = $('[data-drawer-close][aria-label]', drawer);
+            if (first) first.focus();
+        };
+        var close = function () {
+            drawer.hidden = true;
+            opener.setAttribute('aria-expanded', 'false');
+            document.documentElement.style.overflow = '';
+            opener.focus();
+        };
+
+        opener.addEventListener('click', open);
+        $$('[data-drawer-close]', drawer).forEach(function (el) { el.addEventListener('click', close); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !drawer.hidden) close();
+        });
+        window.matchMedia('(min-width: 992px)').addEventListener('change', function (mq) {
+            if (mq.matches && !drawer.hidden) close();
+        });
+    }
+
+    /* Header search suggestions (JSON from the existing /search endpoint). */
+    function initSearch() {
+        var form = $('[data-search]');
+        if (!form) return;
+        var input = $('[data-search-input]', form);
+        var list = $('[data-search-results]', form);
+        var timer = null;
+        var controller = null;
+        var active = -1;
+
+        var hide = function () {
+            list.hidden = true;
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+            active = -1;
+        };
+
+        var render = function (items, query) {
+            list.innerHTML = '';
+            if (!items.length) {
+                var empty = document.createElement('li');
+                empty.className = 'px-4 py-2 text-body-sm text-ink-muted';
+                empty.textContent = 'No boxes match "' + query + '". Press Enter to search all products.';
+                list.appendChild(empty);
+            }
+            items.forEach(function (item, i) {
+                var li = document.createElement('li');
+                var a = document.createElement('a');
+                li.setAttribute('role', 'presentation');
+                a.id = 'site-search-option-' + i;
+                a.setAttribute('role', 'option');
+                a.href = item.url;
+                a.textContent = item.name;
+                a.className = 'block px-4 py-2 text-body-sm text-ink no-underline hover:bg-paper-alt aria-selected:bg-navy-tint';
+                li.appendChild(a);
+                list.appendChild(li);
+            });
+            list.hidden = false;
+            input.setAttribute('aria-expanded', 'true');
+        };
+
+        var options = function () { return $$('[role="option"]', list); };
+        var highlight = function (index) {
+            var opts = options();
+            if (!opts.length) return;
+            active = (index + opts.length) % opts.length;
+            opts.forEach(function (o, i) { o.setAttribute('aria-selected', String(i === active)); });
+            input.setAttribute('aria-activedescendant', opts[active].id);
+            opts[active].scrollIntoView({ block: 'nearest' });
+        };
+
+        input.addEventListener('input', function () {
+            var query = input.value.trim();
+            window.clearTimeout(timer);
+            if (query.length < 2) { hide(); return; }
+            timer = window.setTimeout(function () {
+                if (controller) controller.abort();
+                controller = 'AbortController' in window ? new AbortController() : null;
+                fetch(input.dataset.endpoint + '?query=' + encodeURIComponent(query), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: controller ? controller.signal : undefined
+                })
+                    .then(function (r) { return r.ok ? r.json() : []; })
+                    .then(function (items) { render(items || [], query); })
+                    .catch(function () {});
+            }, 200);
+        });
+
+        input.addEventListener('keydown', function (e) {
+            if (list.hidden) return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); highlight(active + 1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(active - 1); }
+            else if (e.key === 'Escape') { hide(); }
+            else if (e.key === 'Enter' && active > -1) {
+                e.preventDefault();
+                window.location.href = options()[active].href;
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!form.contains(e.target)) hide();
+        });
+    }
+
+    /* Tabs: [data-tabs] wrapping [role=tablist] buttons with aria-controls (WAI-ARIA pattern). */
+    function initTabs() {
+        $$('[data-tabs]').forEach(function (root) {
+            var tabs = $$('[role="tab"]', root);
+            var select = function (tab, focus) {
+                tabs.forEach(function (t) {
+                    var selected = t === tab;
+                    t.setAttribute('aria-selected', String(selected));
+                    t.tabIndex = selected ? 0 : -1;
+                    var panel = document.getElementById(t.getAttribute('aria-controls'));
+                    if (panel) panel.hidden = !selected;
+                });
+                if (focus) tab.focus();
+            };
+            tabs.forEach(function (tab, i) {
+                tab.addEventListener('click', function () { select(tab); });
+                tab.addEventListener('keydown', function (e) {
+                    var next = null;
+                    if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+                    if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+                    if (e.key === 'Home') next = tabs[0];
+                    if (e.key === 'End') next = tabs[tabs.length - 1];
+                    if (next) { e.preventDefault(); select(next, true); }
+                });
+            });
+        });
+    }
+
+    /* Scroll-snap carousels: [data-carousel] with [data-carousel-track] and prev/next buttons. */
+    function initCarousels() {
+        $$('[data-carousel]').forEach(function (root) {
+            var track = $('[data-carousel-track]', root);
+            var prev = $('[data-carousel-prev]', root);
+            var next = $('[data-carousel-next]', root);
+            if (!track) return;
+            var step = function () {
+                var item = track.firstElementChild;
+                return item ? item.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth;
+            };
+            var update = function () {
+                if (prev) prev.disabled = track.scrollLeft <= 2;
+                if (next) next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+            };
+            if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+            if (next) next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+            track.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
+            window.addEventListener('resize', update);
+            update();
+        });
+    }
+
+    /* Numeric-only text inputs (dimensions): strip anything but digits and one decimal point.
+       Capture phase, so the value is clean before Livewire's wire:model reads it. */
+    function initNumericInputs() {
+        document.addEventListener('input', function (e) {
+            var el = e.target;
+            if (!el.matches || !el.matches('[data-numeric]')) return;
+            var clean = el.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+            if (clean !== el.value) el.value = clean;
+        }, true);
+    }
+
+    var ready = function (fn) {
+        if (document.readyState !== 'loading') fn();
+        else document.addEventListener('DOMContentLoaded', fn);
+    };
+
+    ready(function () {
+        initStickyHeader();
+        initMegaMenu();
+        initDrawer();
+        initSearch();
+        initTabs();
+        initCarousels();
+        initNumericInputs();
+    });
+})();
