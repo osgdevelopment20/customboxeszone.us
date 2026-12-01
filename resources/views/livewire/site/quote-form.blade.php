@@ -74,6 +74,7 @@
                        class="cbz-input font-mono font-medium tabular-nums" {{ $errors->has('quantity2') ? 'aria-invalid=true aria-describedby=q-quantity2-error' : 'aria-describedby=q-quantity2-hint' }}>
             </x-site.field>
 
+            @if ($withArtwork)
             {{-- Artwork upload: the dashed teal border is the die-line fold line --}}
             <div class="flex min-w-0 flex-col gap-2 sm:col-span-2">
                 <span class="text-label text-ink">Artwork</span>
@@ -113,6 +114,7 @@
                     </ul>
                 @endif
             </div>
+            @endif
 
             <x-site.field label="Notes" for="q-notes" class="sm:col-span-2" :error="$errors->first('notes')">
                 <textarea id="q-notes" rows="3" wire:model.lazy="notes" placeholder="e.g. Gold foil logo on the lid, matte lamination" class="cbz-input" {{ $invalid('notes') }}></textarea>

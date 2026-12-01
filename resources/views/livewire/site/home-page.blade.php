@@ -25,7 +25,7 @@
         ['debossing.jpg', 'Debossing', 'Graphics pressed into the board for a refined feel.'],
     ];
     $steps = [
-        ['upload', 'Request a quote', 'Send your box size, quantity and artwork, up to 10 files.', null],
+        ['upload', 'Request a quote', 'Send your box size and quantity, plus artwork if you have it.', null],
         ['palette', 'Free design & proof', 'Our designers prepare a flat view and a 3D mock-up at no cost.', null],
         ['circle-check', 'Approve', 'Nothing is printed until you approve. Physical samples on request.', null],
         ['layers', 'Print & finish', 'CMYK or PMS printing, then die cutting, gluing and your finish.', '8–12 business days · rush 4–6'],
@@ -122,7 +122,7 @@
 
             <div id="quote" class="relative min-w-0 scroll-mt-28 lg:self-start">
                 <span class="absolute -top-3.5 right-6 z-10 rotate-2 rounded-full bg-orange px-3.5 py-1.5 text-[12px] leading-4 font-bold tracking-wide text-on-orange uppercase shadow-glow">Free · No obligation</span>
-                <livewire:get-quote-for-product-page design="site" />
+                <livewire:get-quote-for-product-page design="site" :with-artwork="false" />
             </div>
         </div>
     </section>

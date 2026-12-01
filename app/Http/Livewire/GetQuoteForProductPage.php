@@ -38,6 +38,9 @@ class GetQuoteForProductPage extends Component
     /** 'site' renders the redesigned quote panel; 'legacy' the old form (removed once every page is migrated). */
     public $design = 'legacy';
 
+    /** Show the artwork upload. The homepage hides it to keep the hero form short. */
+    public $withArtwork = true;
+
     protected $listeners = ['locationDetected'];
 
     public function locationDetected($data)
@@ -104,10 +107,11 @@ class GetQuoteForProductPage extends Component
         $this->validateOnly($propertyName);
     }
 
-    public function mount($source_page = null, $design = 'legacy')
+    public function mount($source_page = null, $design = 'legacy', $withArtwork = true)
     {
         $this->source_page = $source_page ?? request()->fullUrl();
         $this->design = $design;
+        $this->withArtwork = filter_var($withArtwork, FILTER_VALIDATE_BOOLEAN);
     }
 
     public function removeArtwork($index)
