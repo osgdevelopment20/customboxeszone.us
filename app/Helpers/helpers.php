@@ -228,3 +228,16 @@ if (! function_exists('default_faqs')) {
         ];
     }
 }
+
+if (! function_exists('clean_editor_html')) {
+    /**
+     * Tidy HTML saved by the admin editor for display: drop the literal "\n"
+     * sequences it stores between tags and turn **markdown bold** into <strong>.
+     */
+    function clean_editor_html(?string $html): string
+    {
+        $html = str_replace(['\r\n', '\n'], '', (string) $html);
+
+        return preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html);
+    }
+}

@@ -18,7 +18,7 @@ class PageRenderer extends Component
     public $pagePrefix;
     public $pageNumber;
     public $productsPerPage = 12;
-    public $productsToLoad = 4;
+    public $productsToLoad = 12;
     public $totalProductsLoaded = 0;
 
     protected $queryString = ['pagePrefix', 'pageNumber'];
@@ -51,11 +51,10 @@ class PageRenderer extends Component
                     route('page', $categoryToSubCategory->slug),
                     $categoryToSubCategory->media->first()?->getUrl()
                 );
-                return view('livewire.pages.category-to-subcategory', [
+                return view('livewire.site.category', [
                     'categoryToSubCategory' => $categoryToSubCategory,
-                    'breadcrumbData' => $this->generateCategoryBreadcrumb($categoryToSubCategory),
                     'schemaData' => $this->generateCategorySchema($categoryToSubCategory)
-                ])->extends('frontend.layouts.app')
+                ])->extends('site.layouts.app')
                     ->section('content');
 
             }
@@ -74,14 +73,13 @@ class PageRenderer extends Component
                 $displayedProducts = $allProducts->take($this->totalProductsLoaded);
                 $hasMoreProducts = $allProducts->count() > $this->totalProductsLoaded;
 
-                return view('livewire.pages.subcategory-to-products', [
+                return view('livewire.site.subcategory', [
                     'subCategoryToProducts' => $subCategoryToProducts,
                     'displayedProducts' => $displayedProducts,
                     'totalProducts' => $allProducts->count(),
                     'hasMoreProducts' => $hasMoreProducts,
-                    'breadcrumbData' => $this->generateSubcategoryBreadcrumb($subCategoryToProducts),
                     'schemaData' => $this->generateSubcategorySchema($subCategoryToProducts)
-                ])->extends('frontend.layouts.app')
+                ])->extends('site.layouts.app')
                     ->section('content');
             }
 
@@ -502,33 +500,6 @@ class PageRenderer extends Component
 
         $schema->mainEntity($mainEntity);
         return $schema->toScript();
-    }
-
-    private function generateCategoryBreadcrumb($category)
-    {
-        return sprintf(
-            '<a style="color:#E62A16;" href="%s">Home</a> / ' .
-            '<a style="color:#E62A16;" href="%s">Box By Industry</a> / ' .
-            '<a style="color:#757474;" href="#">%s</a>',
-            route('index'),
-            route('allcategories'),
-            e($category->name)
-        );
-    }
-
-    private function generateSubcategoryBreadcrumb($subCategory)
-    {
-        return sprintf(
-            '<a style="color:#E62A16;" href="%s">Home</a> / ' .
-            '<a style="color:#E62A16;" href="%s">Box By Industry</a> / ' .
-            '<a style="color:#E62A16;" href="%s">%s</a> / ' .
-            '<a style="color:#757474;" href="#">%s</a>',
-            route('index'),
-            route('allcategories'),
-            route('page', $subCategory->procategories->slug),
-            e($subCategory->procategories->name),
-            e($subCategory->name)
-        );
     }
 
     private function generateProductBreadcrumb($product,$mainCategory)
