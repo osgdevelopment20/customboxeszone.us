@@ -95,6 +95,9 @@ class SettingController extends Controller
             'address' => $shortField,
             'address_2' => $shortField,
             'address_3' => $shortField,
+            // Floating WhatsApp chat (site.partials.whatsapp). Empty number hides it.
+            'whatsapp' => ['nullable', 'string', 'max:25', 'regex:/^\+?[0-9\s\-()]{7,25}$/'],
+            'whatsapp_greeting' => ['nullable', 'string', 'max:300', $noRawMultipart],
             // Default "From" price (App\Support\ProductPricing): shown on product pages and sent to Google Merchant.
             'default_price' => ['nullable', 'numeric', 'min:0.01', 'max:99999'],
             'facebook' => $shortField,
@@ -109,7 +112,9 @@ class SettingController extends Controller
             $rules[$key] = [$noRawMultipart];
         }
 
-        $request->validate($rules);
+        $request->validate($rules, [
+            'whatsapp.regex' => 'Enter the WhatsApp number with its country code, e.g. +1 800 203 6657.',
+        ]);
 
         $this->saveSetting($request->all());
         Cache::flush();
