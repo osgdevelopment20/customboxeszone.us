@@ -520,7 +520,6 @@ Route::middleware(['schemaOrg'])->group(function() {
     Route::get('price-match-challenge', [PagesController::class, 'priceMatch'])->name('price.match');
     Route::post('save-price-match-challenge', [PagesController::class, 'SavePriceMatchData'])->middleware('throttle:10,10')->name('save.price.match');
 
-    Route::get('cart', [PagesController::class, 'QuoteUseAsCart'])->name('cart.quote');;
 
     Route::get('search', [indexController::class, 'Search'])->name('search');
     Route::get('search-page', [indexController::class, 'SearchPage'])->name('searchpage');
@@ -541,7 +540,6 @@ Route::middleware(['schemaOrg'])->group(function() {
     Route::get('box-by-industry/{slug}', [PagesController::class, 'SubCategory'])->name('sub.category');
     Route::get('box-by-industry/{categorySlug}/{subcategorySlug}', [PagesController::class, 'ProductByCategory'])->name('product.by.category');
 //Route::get('/{slug}',[PagesController::class, 'ProductDetail'])->name('product.detail');
-    Route::get('quick-view', [PagesController::class, 'QuickView'])->name('quick.view');
     Route::get('generate-sitemap', [PagesController::class, 'sitemap'])->middleware(['auth', 'dashboard', 'permission:generate-sitemap'])->name('sitemap.xml');
 
 

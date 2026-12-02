@@ -511,378 +511,8 @@ class PagesController extends Controller
 
 
         $AllCategoriesBreadcrumb = "  <a  style='color:#E62A16;' href='" . route('index') . "'>Home</a> / <a style='color:#757474;' href=" . route('allcategories') . ">Box By Industry</a>";
-        return view('frontend.pages.all-categories', compact('AllCategoriesBreadcrumb','categories','data'));
+        return view('site.pages.all-categories', compact('AllCategoriesBreadcrumb','categories','data'));
     }
-    public function page($slug, $pagePrefix = null, $pageNumber = null)
-    {
-        try {
-            // Validate route parameters
-            if ($pagePrefix && !$pageNumber) {
-                abort(404);
-            }
-
-            // Check for category to subcategory
-            if ($categoryToSubCategory = $this->categoryToSubCategory($slug)) {
-
-                foreach($categoryToSubCategory->media as $media) {
-                    $image = $media->getUrl();
-                }
-                //for SEO meta tags
-                $this->seoMetaData(
-                    $categoryToSubCategory->meta_title ?? $categoryToSubCategory->title,
-                    $categoryToSubCategory->meta_description,
-                    $categoryToSubCategory->meta_keywords ?? sys_settings('meta_site_keywords'),
-                    route('page',$categoryToSubCategory->slug),
-                    $image
-                );
-
-                // for list schema
-                $itemList = Schema::itemList();
-                $itemListElements = [];
-
-               // Add home page as first element
-                $itemListElements[] = Schema::listItem()
-                    ->position(1)
-                    ->name('Home')
-                    ->item(route('index'));
-                $itemListElements[] = Schema::listItem()
-                    ->position(2)
-                    ->name($categoryToSubCategory->name)
-                    ->item(route('page', $categoryToSubCategory->slug));
-
-               // Add categories with incremented positions
-                foreach ($categoryToSubCategory->categories as $index => $category) {
-                    $itemListElements[] = Schema::listItem()
-                        ->position($index + 3)  // +3 because home is position 1
-                        ->name($category->name)
-                        ->item(route('page', $category->slug));
-                }
-
-                // Add the elements to the itemList
-                $itemList->itemListElement($itemListElements);
-
-               // Add the list type and name
-                $itemList->type('ItemList')
-                    ->name('Categories');
-
-                // breadcrumb schema
-
-                $breadcrumbSchema = [
-                    "@context" => "https://schema.org/",
-                    "@type" => "BreadcrumbList",
-                    "itemListElement" => [
-                        [
-                            "@type" => "ListItem",
-                            "position" => 1,
-                            "name" => "Home",
-                            "item" => route('index')
-                        ],
-                        [
-                            "@type" => "ListItem",
-                            "position" => 2,
-                            "name" => "Box By Industry",
-                            "item" => route('allcategories')
-                        ],
-                        [
-                            "@type" => "ListItem",
-                            "position" => 3,
-                            "name" => $categoryToSubCategory->name,
-                            "item" => route('page',$categoryToSubCategory->slug)
-                        ],
-
-                    ]
-                ];
-
-                $breadcrumbScript = '<script type="application/ld+json">' . json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
-
-                // for webpage schema
-                $schemaWebPage = Schema::webPage()
-                    ->name($categoryToSubCategory->name)
-                    ->description($categoryToSubCategory->mata_description)
-                    ->url(route('index'))
-                    ->identifier(route('index') . "#webpage")
-                    ->datePublished($categoryToSubCategory->created_at)
-                    ->dateModified($categoryToSubCategory->updated_at)
-                    ->inLanguage('en-US');
-
-                $AllCategoriesBreadcrumb = "  <a  style='color:#E62A16;' href='" . route('index') . "'>Home</a> / <a  style='color:#E62A16;' href=" . route('allcategories') . ">Box By Industry</a> / <a style='color:#757474;' href=" . " >" . $categoryToSubCategory->name . "</a>";
-                return view('frontend.pages.category-to-subCategory', compact('categoryToSubCategory', 'AllCategoriesBreadcrumb','itemList','breadcrumbScript','schemaWebPage'));
-            }
-
-            // Check for subcategory to products
-            if ($subCategoryToProducts = $this->subCategoryToProducts($slug)) {
-
-                foreach($subCategoryToProducts->media as $media) {
-                    $image = $media->getUrl();
-                }
-                $this->seoMetaData(
-                    $subCategoryToProducts->meta_title ?? $subCategoryToProducts->title,
-                    $subCategoryToProducts->meta_description,
-                    $subCategoryToProducts->meta_keywords ?? sys_settings('meta_site_keywords'),
-                    route('page',$subCategoryToProducts->slug),
-                    $image
-                );
-
-                // for list schema
-                $itemList = Schema::itemList();
-                $itemListElements = [];
-
-                // Add home page as first element
-                $itemListElements[] = Schema::listItem()
-                    ->position(1)
-                    ->name('Home')
-                    ->item(route('index'));
-                $itemListElements[] = Schema::listItem()
-                    ->position(2)
-                    ->name($subCategoryToProducts->name)
-                    ->item(route('page', $subCategoryToProducts->slug));
-
-                // Add categories with incremented positions
-                foreach ($subCategoryToProducts->products as $index => $product) {
-                    $itemListElements[] = Schema::listItem()
-                        ->position($index + 3)  // +3 because home is position 1
-                        ->name($product->product_title)
-                        ->item(route('page', $product->slug));
-                }
-
-                // Add the elements to the itemList
-                $itemList->itemListElement($itemListElements);
-
-                // Add the list type and name
-                $itemList->type('ItemList')
-                    ->name('Categories');
-
-                // breadcrumb schema
-
-                $breadcrumbSchema = [
-                    "@context" => "https://schema.org/",
-                    "@type" => "BreadcrumbList",
-                    "itemListElement" => [
-                        [
-                            "@type" => "ListItem",
-                            "position" => 1,
-                            "name" => "Home",
-                            "item" => route('index')
-                        ],
-                        [
-                            "@type" => "ListItem",
-                            "position" => 2,
-                            "name" => "Box By Industry",
-                            "item" => route('allcategories')
-                        ],
-                        [
-                            "@type" => "ListItem",
-                            "position" => 3,
-                            "name" => $subCategoryToProducts->procategories->name,
-                            "item" => route('page',$subCategoryToProducts->procategories->slug)
-                        ],
-                        [
-                            "@type" => "ListItem",
-                            "position" => 4,
-                            "name" => $subCategoryToProducts->name,
-                            "item" => route('page',$subCategoryToProducts->slug)
-                        ],
-
-                    ]
-                ];
-
-                $breadcrumbScript = '<script type="application/ld+json">' . json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
-
-
-                // for webpage schema
-                $schemaWebPage = Schema::webPage()
-                    ->name($subCategoryToProducts->name)
-                    ->description($subCategoryToProducts->mata_description)
-                    ->url(route('index'))
-                    ->identifier(route('index') . "#webpage")
-                    ->datePublished($subCategoryToProducts->created_at)
-                    ->dateModified($subCategoryToProducts->updated_at)
-                    ->inLanguage('en-US');
-
-                $subCategoryToProductsBreadcrumb = "  <a  style='color:#E62A16;' href='" . route('index') . "'>Home</a> / <a style='color:#E62A16;' href=" . route('allcategories') . ">Box By Industry</a> / <a style='color:#E62A16;' href=" . route('page', $subCategoryToProducts->procategories->slug) . "> " . $subCategoryToProducts->procategories->name . "</a> / <a style='color:#757474;' href=" . ">" . $subCategoryToProducts->name . "</a>";
-                return view('frontend.pages.subCategory-to-products', compact('subCategoryToProducts', 'subCategoryToProductsBreadcrumb','breadcrumbScript','itemList','schemaWebPage'));
-            }
-
-            // Check for product
-            if ($product = $this->products($slug)) {
-
-                foreach($product->media as $media) {
-                    $image = $media->getUrl();
-                }
-                $this->seoMetaData(
-                    $product->meta_title ?? $product->product_title,
-                    $product->meta_description,
-                    $product->meta_keywords ?? sys_settings('meta_site_keywords'),
-                    route('page',$product->slug),
-                    $image
-                );
-
-                // Ensure product has categories
-                    if (!$product->category || !count($product->category)) {
-                        abort(404);
-                    }
-
-                    $main_category = Category::where('id', $product->category[0]->parent_id)->first();
-                    if (!$main_category) {
-                        abort(404);
-                    }
-
-                    // Safely decode JSON data
-                    $related_pro = json_decode($product->related_products) ?: [];
-                    $productFaqs = json_decode($product->faqs, true) ?: [];
-
-                    // Get related products if any exist
-                    $relatedProducts = !empty($related_pro)
-                        ? Product::whereIn('id', $related_pro)->get()
-                        : collect([]);
-
-                    $productBreadcrumb = $this->generateProductBreadcrumb($product, $main_category);
-
-
-                // for webpage schema
-                $data['schemaWebPage'] = Schema::webPage()
-                    ->name($product->product_title)
-                    ->description($product->mata_description)
-                    ->url(route('index'))
-                    ->identifier(route('index') . "#webpage")
-                    ->datePublished($product->created_at)
-                    ->dateModified($product->updated_at)
-                    ->inLanguage('en-US');
-
-                    // product FAQs schema
-                    $data['faqSchema'] = '';
-                    if (json_last_error() === JSON_ERROR_NONE && is_array($productFaqs) && count($productFaqs) > 0) {
-                        $schema = Schema::fAQPage()
-                            ->identifier(route('faq'))
-                            ->name('Frequently Asked Questions')
-                            ->description('Have a question in mind? Navigate through these questions to find answers. However, if you cannot see your question in the list, feel free to drop a call.')
-                            ->setProperty('@id', request()->url() . '#faq');
-                        $mainEntity = [];
-                        foreach ($productFaqs as $faq) {
-                            if (empty($faq['question']) || empty($faq['answer']) || !is_string($faq['question']) || !is_string($faq['answer'])) {
-                                continue;
-                            }
-                            $mainEntity[] = Schema::question()
-                                ->name(trim($faq['question']))
-                                ->acceptedAnswer(
-                                    Schema::answer()
-                                        ->text(trim($faq['answer']))
-                                );
-                        }
-
-                        // Only generate schema if there are valid FAQs
-                        if (!empty($mainEntity)) {
-                            $schema->mainEntity($mainEntity);
-                            $data['faqSchema'] = $schema->toScript();
-                        }
-                    }
-
-                // breadcrumb schema
-
-                $breadcrumbSchema = [
-                    "@context" => "https://schema.org/",
-                    "@type" => "BreadcrumbList",
-                    "itemListElement" => [
-                        [
-                            "@type" => "ListItem",
-                            "position" => 1,
-                            "name" => "Home",
-                            "item" => route('index')
-                        ],
-                        [
-                            "@type" => "ListItem",
-                            "position" => 2,
-                            "name" => "Box By Industry",
-                            "item" => route('allcategories')
-                        ],
-                        [
-                            "@type" => "ListItem",
-                            "position" => 3,
-                            "name" => $main_category->name,
-                            "item" => route('page', $main_category->slug)
-                        ],
-                        [
-                            "@type" => "ListItem",
-                            "position" => 4,
-                            "name" => $product->category[0]->name,
-                            "item" => route('page', $product->category[0]->slug)
-                        ],
-                        [
-                            "@type" => "ListItem",
-                            "position" => 5,
-                            "name" => $product->product_name,
-                            "item" => route('page', $product->slug)
-                        ],
-
-                    ]
-                ];
-                $data['breadcrumbSchema'] = '<script type="application/ld+json">' . json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . '</script>';
-
-               return view('frontend.pages.product-detail', compact(
-                            'product',
-                            'relatedProducts',
-                            'productBreadcrumb',
-                            'productFaqs',
-                            'data'
-                        ));
-
-                    // If nothing found, return 404
-                    abort(404);
-        }
-        } catch
-        (\Exception $e) {
-            Log::error('Error in page method: ' . $e->getMessage());
-            abort(404);
-        }
-      }
-
-    /**
-     * Generate product breadcrumb HTML
-     */
-    private function generateProductBreadcrumb($product, $main_category): string
-    {
-        return sprintf(
-            '<a style="color:#E62A16;" href="%s">Home</a> / ' .
-            '<a style="color:#E62A16;" href="%s">Box By Industry</a> / ' .
-            '<a style="color:#E62A16;" href="%s">%s</a> / ' .
-            '<a style="color:#E62A16;" href="%s">%s</a> / ' .
-            '<a style="color:#757474;" href="%s">%s</a>',
-            route('index'),
-            route('allcategories'),
-            route('page', $main_category->slug),
-            e($main_category->name),
-            route('page', $product->category[0]->slug),
-            e($product->category[0]->name),
-            route('page', $product->slug),
-            e($product->product_name)
-        );
-    }
-
-    private function render($page, $data)
-    {
-        //  dd($page,$data);
-        return view("website.$page", $data);
-    }
-
-
-    public function categoryToSubCategory($slug)
-    {
-        return Category::isparent($slug)->with('categories', 'media')->first();
-    }
-
-    public function subCategoryToProducts($slug)
-    {
-
-        return Category::notparent($slug)->with('procategories', 'products', 'media')->first();
-    }
-
-    public function products($slug)
-    {
-        return Product::where('slug', $slug)->active()->with('category', 'media')->first();
-    }
-
-
-
     /**
      * Browse every published box, grouped by category.
      */
@@ -900,7 +530,7 @@ class PagesController extends Controller
             route('index')
         );
 
-        return view('frontend.pages.all-products', ['AllProductBreadcrumb' => $breadcrumb]);
+        return view('site.pages.all-products', ['AllProductBreadcrumb' => $breadcrumb]);
     }
 
 
@@ -914,7 +544,7 @@ class PagesController extends Controller
             sys_settings('meta_site_keywords'),
             route('thankyou')
         );
-        return view('frontend.pages.thankyou');
+        return view('site.pages.thankyou');
     }
 
 
@@ -959,7 +589,7 @@ class PagesController extends Controller
 
         $blogSchema->blogPost($blogPosts)->toScript();
 
-        return view('frontend.pages.blogs', compact('blogs','blogSchema'));
+        return view('site.pages.blogs', compact('blogs','blogSchema'));
     }
 
     public function BlogDetail($slug)
@@ -986,7 +616,7 @@ class PagesController extends Controller
             ->headline($blog->title)
             ->description($blog->meta_description)
             ->articleBody($blog->meta_description)
-            ->url(route('blog.page', $blog->slug))
+            ->url(route('blog.detail', $blog->slug))
             ->image(asset('blogs/'.$blog->blog_image))
             ->datePublished($blog->created_at ? $blog->created_at->toIso8601String() : now()->toIso8601String())
             ->dateModified($blog->updated_at ? $blog->updated_at->toIso8601String() : now()->toIso8601String())
@@ -1002,7 +632,7 @@ class PagesController extends Controller
         $blogSchema->toScript();
 
 
-        return view('frontend.pages.blog-detail', compact('blog', 'recent_blog','blogSchema'));
+        return view('site.pages.blog-detail', compact('blog', 'recent_blog','blogSchema'));
 
     }
 
@@ -1015,7 +645,7 @@ class PagesController extends Controller
             sys_settings('meta_site_keywords'),
             route('aboutUs')
         );
-        return view('frontend.pages.about-us');
+        return view('site.pages.about');
     }
 
     public function SecurityAndPrivacy()
@@ -1026,7 +656,7 @@ class PagesController extends Controller
             sys_settings('meta_site_keywords'),
             route('SecurityAndPrivacy')
         );
-        return view('frontend.pages.privacy-policy');
+        return view('site.pages.policy', ['policy' => 'privacy']);
     }
 
     public function TermsAndCondition()
@@ -1037,7 +667,7 @@ class PagesController extends Controller
             sys_settings('meta_site_keywords'),
             route('termsAndCondition')
         );
-        return view('frontend.pages.terms-of-services');
+        return view('site.pages.policy', ['policy' => 'terms']);
     }
 
     public function refundPolicy()
@@ -1048,7 +678,7 @@ class PagesController extends Controller
             sys_settings('meta_site_keywords'),
             route('refundPolicy')
         );
-        return view('frontend.pages.refund-policy');
+        return view('site.pages.policy', ['policy' => 'refund']);
     }
 
     public function ReturnPolicy()
@@ -1064,7 +694,7 @@ class PagesController extends Controller
             sys_settings('meta_site_keywords'),
             route('shippingPolicy')
         );
-        return view('frontend.pages.shipping-policy');
+        return view('site.pages.policy', ['policy' => 'shipping']);
     }
 
     public function ContactUs()
@@ -1075,7 +705,7 @@ class PagesController extends Controller
             sys_settings('meta_site_keywords'),
             route('contactUs')
         );
-        return view('frontend.pages.contact-us');
+        return view('site.pages.contact');
     }
 
     public function FAQ()
@@ -1086,160 +716,37 @@ class PagesController extends Controller
             sys_settings('meta_site_keywords'),
             route('faq')
         );
-        return view('frontend.pages.faq');
+        return view('site.pages.faq');
     }
 
 
 
 // not releated to this site
 
+    /**
+     * Old /box-by-industry/{slug} URLs. Their views never existed (the page returned a 500),
+     * so send them to the category's own page at /{slug}.
+     */
     public function SubCategory($slug)
     {
-        $procategories = Category::Where('slug', $slug)->with('categories')->first();
+        $category = Category::where('slug', $slug)->first();
+        abort_unless($category, 404);
 
-        // category FAQs schema
-        $categoryFaqs = json_decode($procategories->faqs, true);
-        $data['faqSchema'] = '';
-        if (json_last_error() === JSON_ERROR_NONE && is_array($categoryFaqs) && count($categoryFaqs) > 0) {
-            $schema = Schema::fAQPage()
-                ->identifier(route('faq'))
-                ->name('Frequently Asked Questions')
-                ->description('Have a question in mind? Navigate through these questions to find answers. However, if you cannot see your question in the list, feel free to drop a call.')
-                ->setProperty('@id', request()->url() . '#faq');
-            $mainEntity = [];
-            foreach ($categoryFaqs as $faq) {
-                if (empty($faq['question']) || empty($faq['answer']) || !is_string($faq['question']) || !is_string($faq['answer'])) {
-                    continue;
-                }
-                $mainEntity[] = Schema::question()
-                    ->name(trim($faq['question']))
-                    ->acceptedAnswer(
-                        Schema::answer()
-                            ->text(trim($faq['answer']))
-                    );
-            }
-
-            // Only generate schema if there are valid FAQs
-            if (!empty($mainEntity)) {
-                $schema->mainEntity($mainEntity);
-                $data['faqSchema'] = $schema->toScript();
-            }
-        }
-
-
-        $AllCategoriesBreadcrumb = "  <a  style='color:#E62A16;' href='" . route('index') . "'>Home</a> / <a  style='color:#E62A16;' href=" . route('allcategories') . ">Box By Industry</a> / <a style='color:#757474;' href=" . " >" . $procategories->name . "</a>";
-
-        return view('frontend.pages.subcategory', compact('procategories', 'AllCategoriesBreadcrumb', 'data'));
+        return redirect()->route('page', $category->slug, 301);
     }
 
-    public function ProductByCategory($categorySlug, $subcategorySlug)
+    /**
+     * Old /box-by-industry/{category}/{subcategory} URLs: redirect to /{subcategory}.
+     * The API route passes only the subcategory slug, hence the optional second argument.
+     */
+    public function ProductByCategory($categorySlug, $subcategorySlug = null)
     {
+        $category = Category::where('slug', $subcategorySlug ?? $categorySlug)->first();
+        abort_unless($category, 404);
 
-        $category = Category::where('slug', $subcategorySlug)->first();
-
-        $products = $category->products()->paginate(5);
-
-        // category FAQs schema
-        $categoryFaqs = json_decode($category->faqs, true);
-        $data['faqSchema'] = '';
-        if (json_last_error() === JSON_ERROR_NONE && is_array($categoryFaqs) && count($categoryFaqs) > 0) {
-            $schema = Schema::fAQPage()
-                ->identifier(route('faq'))
-                ->name('Frequently Asked Questions')
-                ->description('Have a question in mind? Navigate through these questions to find answers. However, if you cannot see your question in the list, feel free to drop a call.')
-                ->setProperty('@id', request()->url() . '#faq');
-            $mainEntity = [];
-            foreach ($categoryFaqs as $faq) {
-                if (empty($faq['question']) || empty($faq['answer']) || !is_string($faq['question']) || !is_string($faq['answer'])) {
-                    continue;
-                }
-                $mainEntity[] = Schema::question()
-                    ->name(trim($faq['question']))
-                    ->acceptedAnswer(
-                        Schema::answer()
-                            ->text(trim($faq['answer']))
-                    );
-            }
-
-            // Only generate schema if there are valid FAQs
-            if (!empty($mainEntity)) {
-                $schema->mainEntity($mainEntity);
-                $data['faqSchema'] = $schema->toScript();
-            }
-        }
-
-
-        $CategoryBreadcrumb = "  <a  style='color:#E62A16;' href='" . route('index') . "'>Home</a> / <a style='color:#E62A16;' href=" . route('allcategories') . ">Box By Industry</a> / <a style='color:#E62A16;' href=" . route('sub.category', $category->procategories->slug) . "> " . $category->procategories->name . "</a> / <a style='color:#757474;' href=" . ">" . $category->name . "</a>";
-        return view('frontend.pages.productsbycategory-page', compact('category', 'products', 'CategoryBreadcrumb'));
+        return redirect()->route('page', $category->slug, 301);
     }
 
-
-    public function ProductDetail($slug)
-    {
-
-        $product = Product::where('slug', $slug)->with('category', 'media')->first();
-        if ($product) {
-            $main_category = Category::where('id', $product->category[0]->parent_id)->first();
-            $images = json_decode($product->product_multiple_images);
-            $related_pro = json_decode($product->related_products);
-            $faqs = json_decode($product->faqs, true);
-            if (!empty($related_pro)) {
-                $related_products = Product::whereIn('id', $related_pro)->get();
-            } else {
-                $related_products = '';
-            }
-            $AllProductsBreadcrumb = " <a style='color:#E62A16;' href='" . route('index') . "'> Home</a> / <a style='color:#E62A16;' href=" . route('allcategories') . ">Box By Industry</a> / <a style='color:#E62A16;' href=" . route('sub.category', $main_category->slug) . ">" . $main_category->name . "</a> / <a style='color:#E62A16;' href=" . route('product.by.category', ['categorySlug' => $main_category->slug, 'subcategorySlug' => $product->category[0]->slug]) . ">" . $product->category[0]->name . "</a> / <a style='color:#757474;' href=" . route('product.detail', $product->slug) . ">" . $product->product_name . "</a>";
-
-            // Load Google Reviews data
-            $googleReviewsService = new GoogleReviewsService();
-            $googleReviews = $googleReviewsService->getReviews(30);
-            $overallRating = $googleReviewsService->getOverallRating();
-            $totalReviews = $googleReviewsService->getTotalReviews();
-
-            // product FAQs schema
-            $productFaqs = json_decode($product->faqs, true);
-            if (is_array($productFaqs) && count($productFaqs) > 0) {
-                $schema = Schema::fAQPage()
-                    ->identifier(route('faq'))
-                    ->name('Frequently Asked Questions')
-                    ->description('Have a question in mind? Navigate through these questions to find answers. However, if you cannot see your question in the list, feel free to drop a call.');
-
-                // Add individual FAQs to the schema
-                $mainEntity = [];
-                foreach ($productFaqs as $faq) {
-                    $mainEntity[] = Schema::question()
-                        ->name($faq['question']) // Assuming you have a 'question' field
-                        ->acceptedAnswer(
-                            Schema::answer()
-                                ->text($faq['answer']) // Assuming you have an 'answer' field
-                        );
-                }
-                $schema->mainEntity($mainEntity);
-                // Convert the schema to JSON-LD format
-                $data['faqSchema'] = $schema->toScript();
-            }
-
-
-
-            return view('frontend.pages.product-detail', compact('product', 'images', 'related_products', 'AllProductsBreadcrumb', 'faqs', 'googleReviews', 'overallRating', 'totalReviews'));
-        }
-        return abort(404);
-
-    }
-
-    public function QuoteUseAsCart()
-    {
-
-        $this->seoMetaData(
-            sys_settings('site_meta_title'),
-            sys_settings('site_meta_description'),
-            sys_settings('meta_site_keywords'),
-            route('cart.quote'),
-            null,
-            'noindex, nofollow'
-        );
-        return view('frontend.pages.quote-page');
-    }
 
     public function Offer()
     {
@@ -1451,16 +958,6 @@ class PagesController extends Controller
         }
     }
 
-    public function QuickView(Request $request)
-    {
-        $product_id = $request->id;
-        $productModel = Product::where('id', $product_id)->first();
-        $images = json_decode($productModel->product_multiple_images);
-        return view('frontend/includes/productdetailModel', compact('productModel', 'images'));
-
-
-    }
-
     public function GetQuote()
     {
         // Get categories for the dropdown menus using the correct column names
@@ -1468,7 +965,7 @@ class PagesController extends Controller
         $byMaterials = Category::where('by_material', 1)->where('status', 1)->get();
         $byStyles = Category::where('by_style', 1)->where('status', 1)->get();
 
-        return view('frontend.pages.get-quote', compact('byIndustries', 'byMaterials', 'byStyles'));
+        return view('site.pages.instant-quote', compact('byIndustries', 'byMaterials', 'byStyles'));
     }
 
     public function GetQuotepage()
@@ -1482,7 +979,7 @@ class PagesController extends Controller
             null,
             'noindex, nofollow'
         );
-        return view('frontend.pages.get-quote-page');
+        return view('site.pages.get-quotes');
     }
 
     /**
@@ -1504,7 +1001,7 @@ class PagesController extends Controller
             route('index')
         );
 
-        return view('frontend.pages.cart', ['CartBreadcrumb' => $breadcrumb]);
+        return view('site.pages.cart', ['CartBreadcrumb' => $breadcrumb]);
     }
 
     /**
@@ -1534,7 +1031,7 @@ class PagesController extends Controller
             route('cart.quote')
         );
 
-        return view('frontend.pages.checkout', ['CheckoutBreadcrumb' => $breadcrumb]);
+        return view('site.pages.checkout', ['CheckoutBreadcrumb' => $breadcrumb]);
     }
 
 

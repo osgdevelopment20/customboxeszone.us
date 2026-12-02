@@ -60,11 +60,16 @@ class indexController extends Controller
 
     public function SearchPage(Request $request)
     {
-        $search = $request->input('search');
-        
+        $search = trim((string) $request->input('search'));
+
+        // 24 per page: a short term like "box" matches thousands of products.
         $products = Product::query()
-            ->where("product_name", "LIKE", "%{$search}%")->get();
-        return view('frontend.pages.search', compact('products'));
+            ->with(['media', 'category'])
+            ->where("product_name", "LIKE", "%{$search}%")
+            ->paginate(24)
+            ->withQueryString();
+
+        return view('site.pages.search', compact('products', 'search'));
     }
 
     

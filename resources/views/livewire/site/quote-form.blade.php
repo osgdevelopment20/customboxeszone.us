@@ -1,5 +1,5 @@
 {{--
-    Quote panel (redesign). Same component and bindings as livewire/get-quote-for-product-page.
+    Quote panel (redesign). Rendered by the GetQuoteForProductPage component.
     Compact layout so the whole form fits in one screen: paired fields, the two quantities
     in one field, and L / W / H prefixes inside the size inputs instead of separate labels.
 --}}

@@ -35,7 +35,7 @@
         <div class="absolute -bottom-40 right-[-8%] size-[420px] rounded-full bg-teal opacity-20 blur-3xl"></div>
     </div>
 
-    <div class="mx-auto grid max-w-site gap-12 px-4 pb-12 pt-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.75fr)_minmax(0,0.85fr)_minmax(0,1.1fr)] lg:gap-10 lg:pt-20">
+    <div class="mx-auto grid max-w-site gap-12 px-4 pb-12 pt-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,0.7fr)_minmax(0,0.75fr)_minmax(0,1fr)] lg:gap-10 lg:pt-20">
 
         {{-- Brand: the full-color logo sits on a white label, like a box sticker --}}
         <div class="flex flex-col gap-5 sm:col-span-2 lg:col-span-1">
@@ -80,7 +80,7 @@
                 @if ($email)
                     <li class="flex items-center gap-3">
                         <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white/10 text-white"><x-site.icon name="mail" :size="16" /></span>
-                        <a href="mailto:{{ $email }}" class="break-all text-white no-underline hover:underline">{{ $email }}</a>
+                        <a href="mailto:{{ $email }}" class="min-w-0 break-words text-white no-underline hover:underline">{{ \Illuminate\Support\Str::before($email, '@') }}@<wbr>{{ \Illuminate\Support\Str::after($email, '@') }}</a>
                     </li>
                 @endif
             </ul>
@@ -107,8 +107,8 @@
                         allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
             <p class="inline-flex items-center gap-2 text-body-sm"><x-site.icon name="shield-check" :size="18" class="text-teal" />Secured payment gateways</p>
-            <span class="inline-block self-start rounded-sm bg-white px-3 py-2">
-                <img src="{{ asset('assets/imgs/theme/payment-method.png') }}" alt="Accepted payment methods" class="h-auto max-w-[200px]" loading="lazy">
+            <span class="inline-block max-w-full self-start rounded-sm bg-white px-3 py-2">
+                <img src="{{ asset('assets/imgs/theme/payment-method.png') }}" alt="Accepted payment methods" class="block h-auto w-[200px] max-w-full" loading="lazy">
             </span>
         </div>
     </div>

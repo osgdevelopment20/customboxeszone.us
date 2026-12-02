@@ -79,7 +79,7 @@
 
         <div id="quote" class="relative min-w-0 scroll-mt-28 lg:self-start">
             <span class="absolute -top-3.5 right-6 z-10 rotate-2 rounded-full bg-orange px-3.5 py-1.5 text-[12px] leading-4 font-bold tracking-wide text-on-orange uppercase shadow-glow">Free · No obligation</span>
-            @livewire('get-quote-for-product-page', ['design' => 'site', 'withArtwork' => false], key($quoteKey ?? 'category-quote'))
+            @livewire('get-quote-for-product-page', ['withArtwork' => false], key($quoteKey ?? 'category-quote'))
         </div>
     </div>
 </section>

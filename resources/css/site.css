@@ -293,6 +293,34 @@
   .cbz-prose th, .cbz-prose td { border-bottom: 1px solid var(--color-line); padding: 8px 12px 8px 0; text-align: left; }
 }
 
+/* More editor HTML inside .cbz-prose (blog articles): extra headings, quotes, captions, table
+   headers, and overrides for styles pasted into the editor (justified text, white-space: pre,
+   fixed font sizes and image sizes). site.js wraps each table in .cbz-table-scroll. */
+@layer components {
+  .cbz-prose > :first-child { margin-top: 0; }
+  .cbz-prose h1 { margin-top: 1.75em; font-size: 26px; line-height: 30px; font-weight: 700; color: var(--color-ink); }
+  .cbz-prose h4 { margin-top: 1.5em; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--color-ink); }
+  .cbz-prose h5, .cbz-prose h6 { margin-top: 1.25em; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--color-ink); }
+  .cbz-prose h2 + *, .cbz-prose h3 + *, .cbz-prose h4 + * { margin-top: 0.6em; }
+  .cbz-prose em, .cbz-prose i { font-style: italic; }
+  .cbz-prose b { font-weight: 600; }
+  .cbz-prose a:hover { text-decoration-thickness: 2px; }
+  .cbz-prose li::marker { color: var(--color-teal-ink); }
+  .cbz-prose img { max-width: 100%; height: auto !important; }
+  .cbz-prose iframe, .cbz-prose video { max-width: 100%; border-radius: var(--radius-md); }
+  .cbz-prose figcaption { margin-top: 0.5em; font-size: 14px; line-height: 20px; color: var(--color-ink-muted); text-align: center; }
+  .cbz-prose blockquote { border-left: 3px solid var(--color-orange); padding: 2px 0 2px 20px; color: var(--color-ink); font-style: italic; }
+  .cbz-prose .cbz-table-scroll { overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-sm); }
+  .cbz-prose table { line-height: 20px; }
+  .cbz-prose .cbz-table-scroll table { margin: 0; }
+  .cbz-prose thead th, .cbz-prose thead td { background-color: var(--color-paper-alt); color: var(--color-ink); font-weight: 600; }
+  .cbz-prose .cbz-table-scroll th, .cbz-prose .cbz-table-scroll td { padding: 10px 14px; vertical-align: top; overflow-wrap: break-word; }
+  .cbz-prose .cbz-table-scroll tr:last-child > td { border-bottom: 0; }
+  .cbz-prose [style*="justify"] { text-align: left !important; }
+  .cbz-prose [style*="white-space"] { white-space: normal !important; }
+  .cbz-prose [style*="font-size"] { font-size: inherit !important; }
+}
+
 /* Header search suggestions are rendered by site.js. */
 @utility scrollbar-none {
   scrollbar-width: none;

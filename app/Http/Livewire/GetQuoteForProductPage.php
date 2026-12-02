@@ -35,9 +35,6 @@ class GetQuoteForProductPage extends Component
     public $location;
     public $postal;
 
-    /** 'site' renders the redesigned quote panel; 'legacy' the old form (removed once every page is migrated). */
-    public $design = 'legacy';
-
     /** Show the artwork upload. The homepage hides it to keep the hero form short. */
     public $withArtwork = true;
 
@@ -107,10 +104,9 @@ class GetQuoteForProductPage extends Component
         $this->validateOnly($propertyName);
     }
 
-    public function mount($source_page = null, $design = 'legacy', $withArtwork = true)
+    public function mount($source_page = null, $withArtwork = true)
     {
         $this->source_page = $source_page ?? request()->fullUrl();
-        $this->design = $design;
         $this->withArtwork = filter_var($withArtwork, FILTER_VALIDATE_BOOLEAN);
     }
 
@@ -190,6 +186,6 @@ class GetQuoteForProductPage extends Component
 
     public function render()
     {
-        return view($this->design === 'site' ? 'livewire.site.quote-form' : 'livewire.get-quote-for-product-page');
+        return view('livewire.site.quote-form');
     }
 }

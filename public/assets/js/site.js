@@ -474,6 +474,94 @@
         }, true);
     }
 
+    /* "Show more" for long server-rendered lists (the blog index): [data-reveal] with
+       data-reveal-step and data-reveal-noun, [data-reveal-item] children, and a hidden
+       [data-reveal-footer] holding [data-reveal-more], [data-reveal-status] and [data-reveal-bar].
+       Every item stays in the HTML, so it is crawlable and all of it shows without JavaScript. */
+    function initReveal() {
+        $$('[data-reveal]').forEach(function (root) {
+            var items = $$('[data-reveal-item]', root);
+            var step = parseInt(root.dataset.revealStep, 10) || 12;
+            var footer = $('[data-reveal-footer]', root);
+            var btn = $('[data-reveal-more]', root);
+            if (!footer || !btn || items.length <= step) return;
+            var status = $('[data-reveal-status]', root);
+            var bar = $('[data-reveal-bar]', root);
+            var noun = root.dataset.revealNoun || 'items';
+            var shown = step;
+            var render = function () {
+                var count = Math.min(shown, items.length);
+                items.forEach(function (item, i) { item.hidden = i >= shown; });
+                if (status) status.textContent = 'Showing ' + count + ' of ' + items.length + ' ' + noun;
+                if (bar) bar.style.width = Math.round(count / items.length * 100) + '%';
+                footer.hidden = false;
+                btn.hidden = shown >= items.length;
+            };
+            btn.addEventListener('click', function () {
+                var first = items[shown];
+                shown += step;
+                render();
+                var link = first && $('a', first);
+                if (link) link.focus({ preventScroll: true });
+            });
+            render();
+        });
+    }
+
+    /* Tables in editor content (.cbz-prose) scroll sideways on narrow screens instead of widening the page. */
+    function initProseTables() {
+        $$('.cbz-prose table').forEach(function (table) {
+            var parent = table.parentNode;
+            if (!parent || (parent.classList && parent.classList.contains('cbz-table-scroll'))) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'cbz-table-scroll';
+            parent.insertBefore(wrap, table);
+            wrap.appendChild(table);
+            if (wrap.scrollWidth > wrap.clientWidth) {
+                wrap.tabIndex = 0;
+                wrap.setAttribute('role', 'region');
+                wrap.setAttribute('aria-label', 'Table (scroll sideways)');
+            }
+        });
+    }
+
+    /* FAQ page: [data-faq-filter] hides [data-faq-item] entries that don't contain the typed words,
+       updates [data-faq-count] and shows [data-faq-empty] when nothing matches. */
+    function initFaqFilter() {
+        var input = $('[data-faq-filter]');
+        if (!input) return;
+        var items = $$('[data-faq-item]');
+        var empty = $('[data-faq-empty]');
+        var count = $('[data-faq-count]');
+        var total = items.length;
+        input.addEventListener('input', function () {
+            var words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            var shown = 0;
+            items.forEach(function (item) {
+                var text = item.textContent.toLowerCase();
+                var match = words.every(function (w) { return text.indexOf(w) !== -1; });
+                item.hidden = !match;
+                if (match) shown++;
+            });
+            if (empty) empty.hidden = shown > 0;
+            if (count) count.textContent = words.length ? shown + ' of ' + total + ' questions' : total + ' questions';
+        });
+    }
+
+    /* [data-open-chat] opens the Tawk.to chat window (falls back to the contact page's email link). */
+    function initOpenChat() {
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('[data-open-chat]') : null;
+            if (!btn) return;
+            if (window.Tawk_API && typeof window.Tawk_API.maximize === 'function') {
+                window.Tawk_API.maximize();
+            } else {
+                var mail = $('a[href^="mailto:"]');
+                if (mail) window.location.href = mail.href;
+            }
+        });
+    }
+
     var ready = function (fn) {
         if (document.readyState !== 'loading') fn();
         else document.addEventListener('DOMContentLoaded', fn);
@@ -491,5 +579,9 @@
         initPrefillSize();
         initExpand();
         initNumericInputs();
+        initReveal();
+        initProseTables();
+        initFaqFilter();
+        initOpenChat();
     });
 })();

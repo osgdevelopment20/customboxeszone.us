@@ -39,7 +39,7 @@
         </form>
 
         <div class="ml-auto flex items-center gap-1 lg:gap-4">
-            @livewire('cart-counter', ['design' => 'site'], key('site-cart-counter'))
+            @livewire('cart-counter', [], key('site-cart-counter'))
             <x-site.button :href="route('get.quotes')" class="max-lg:hidden">Get a quote</x-site.button>
             <button type="button" class="inline-grid size-11 place-items-center rounded-full text-ink hover:bg-paper-alt lg:hidden"
                     aria-label="Open menu" aria-controls="site-drawer" aria-expanded="false" data-drawer-open>

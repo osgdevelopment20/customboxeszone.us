@@ -1,4 +1,4 @@
-{{-- How it works: quote to delivery in five steps. --}}
+{{-- How it works: quote to delivery in five steps. Pass 'quoteHref' on pages without the #quote form. --}}
 @php
     $eyebrow = 'font-mono text-eyebrow uppercase';
     $steps = [
@@ -17,7 +17,7 @@
                     <p class="{{ $eyebrow }} text-orange-ink">How it works</p>
                     <h2 class="text-display-lg text-ink">From idea to doorstep in five steps</h2>
                 </div>
-                <x-site.button variant="outline" href="#quote">Start with a quote <x-site.icon name="arrow-right" :size="18" /></x-site.button>
+                <x-site.button variant="outline" :href="$quoteHref ?? '#quote'">Start with a quote <x-site.icon name="arrow-right" :size="18" /></x-site.button>
             </div>
             <ol class="relative mt-12 grid gap-5 lg:grid-cols-5">
                 <span aria-hidden="true" class="cbz-dieline absolute inset-x-[10%] top-[51px] max-lg:hidden"></span>
