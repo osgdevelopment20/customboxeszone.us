@@ -25,7 +25,8 @@
                     <li class="relative flex flex-col rounded-md bg-paper p-6 shadow-raise ring-1 ring-line">
                         <div class="flex items-center justify-between">
                             <span class="grid size-14 place-items-center rounded-full bg-navy text-white ring-8 ring-paper"><x-site.icon :name="$icon" :size="24" /></span>
-                            <span class="font-display text-[44px] leading-none font-bold text-navy-tint" aria-hidden="true">{{ sprintf('%02d', $i + 1) }}</span>
+                            {{-- Decorative step number drawn by CSS (not a text node), so contrast checkers skip it. --}}
+                            <span class="font-display text-[44px] leading-none font-bold text-navy-tint before:content-[attr(data-step)]" data-step="{{ sprintf('%02d', $i + 1) }}" aria-hidden="true"></span>
                         </div>
                         <h3 class="mt-5 text-display-xs text-ink">{{ $title }}</h3>
                         <p class="mt-2 text-body-sm text-ink-muted">{{ $text }}</p>

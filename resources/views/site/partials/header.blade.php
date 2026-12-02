@@ -49,7 +49,9 @@
     </div>
 </header>
 
-{{-- Category nav with mega menus. Desktop only; phones use the drawer below. --}}
+{{-- Category nav with mega menus. Desktop only; phones use the drawer below.
+     Menu images use data-defer-src: the closed panels are only visibility:hidden, so
+     native lazy-loading would fetch them all with the page (site.js initDeferredImages). --}}
 <nav class="relative z-30 border-b border-line bg-paper max-lg:hidden" aria-label="Main" data-megamenu>
     <div class="mx-auto max-w-site px-6">
         <ul class="flex items-center gap-8">
@@ -122,7 +124,7 @@
                                                    class="group/item flex items-center gap-3 rounded-[12px] p-2 no-underline transition duration-150 hover:bg-paper-alt focus-visible:bg-paper-alt">
                                                     <span class="size-12 shrink-0 overflow-hidden rounded-[10px] bg-paper-alt ring-1 ring-line">
                                                         @if ($sub['thumb'])
-                                                            <img src="{{ $sub['thumb'] }}" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-300 group-hover/item:scale-110">
+                                                            <img src="{{ blank_image_src() }}" data-defer-src="{{ $sub['thumb'] }}" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-300 group-hover/item:scale-110">
                                                         @else
                                                             <x-site.icon name="package" :size="22" class="m-auto mt-3 text-line-input" />
                                                         @endif
@@ -145,7 +147,7 @@
                         {{-- Preview: follows the style under the pointer --}}
                         <div class="relative m-3 ml-0 overflow-hidden rounded-[14px] bg-navy-deep" data-surface="dark" aria-hidden="true">
                             @if ($firstSub['preview'])
-                                <img src="{{ $firstSub['preview'] }}" alt="" width="440" height="440" loading="lazy" decoding="async" data-mega-preview-img
+                                <img src="{{ blank_image_src() }}" data-defer-src="{{ $firstSub['preview'] }}" alt="" width="440" height="440" loading="lazy" decoding="async" data-mega-preview-img
                                      class="absolute inset-0 size-full object-cover transition duration-300 ease-out">
                             @else
                                 <img src="" alt="" hidden data-mega-preview-img class="absolute inset-0 size-full object-cover transition duration-300 ease-out">

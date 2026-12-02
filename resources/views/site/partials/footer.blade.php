@@ -102,8 +102,9 @@
         <div class="flex flex-col gap-4">
             <h2 class="{{ $colHead }} mb-1">Find us</h2>
             <div class="aspect-[4/3] max-w-full overflow-hidden rounded-md ring-1 ring-white/15">
+                {{-- src is set after page load (site.js initDeferredImages): the embed pulls ~600 KB of Maps JS. --}}
                 <iframe title="{{ config('app.name') }} location map" class="size-full border-0"
-                        src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d49609340.39256505!2d-73.966337!3d40.631782!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c2458f5f0f88df%3A0xa323ea2a45d756d6!2sCustom%20Boxes%20Zone%20-%20Custom%20Packaging%20Wholesale!5e0!3m2!1sen!2sus!4v1744664946140!5m2!1sen!2sus"
+                        data-defer-src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d49609340.39256505!2d-73.966337!3d40.631782!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c2458f5f0f88df%3A0xa323ea2a45d756d6!2sCustom%20Boxes%20Zone%20-%20Custom%20Packaging%20Wholesale!5e0!3m2!1sen!2sus!4v1744664946140!5m2!1sen!2sus"
                         allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
             <p class="inline-flex items-center gap-2 text-body-sm"><x-site.icon name="shield-check" :size="18" class="text-teal" />Secured payment gateways</p>

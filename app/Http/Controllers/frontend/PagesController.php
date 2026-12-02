@@ -605,6 +605,13 @@ class PagesController extends Controller
         $byMaterials = Category::where('by_material', 1)->where('status', 1)->get();
         $byStyles = Category::where('by_style', 1)->where('status', 1)->get();
 
+        $this->seoMetaData(
+            'Instant Quote for Custom Boxes | ' . config('app.name'),
+            'Get an instant quote for custom printed boxes. Choose your box style, size, material and quantity and we will send your price within 24 hours.',
+            sys_settings('meta_site_keywords'),
+            url('instant-quote')
+        );
+
         return view('site.pages.instant-quote', compact('byIndustries', 'byMaterials', 'byStyles'));
     }
 

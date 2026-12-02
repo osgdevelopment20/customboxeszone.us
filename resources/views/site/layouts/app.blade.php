@@ -13,8 +13,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-    <link rel="dns-prefetch" href="//www.googletagmanager.com">
+    {{-- Image hosts: plain <img> requests use non-CORS connections, so no crossorigin here. --}}
+    <link rel="preconnect" href="https://s3.us-west-2.amazonaws.com">
+    <link rel="preconnect" href="https://res.cloudinary.com">
 
     {{-- League Spartan (display), IBM Plex Sans (text), IBM Plex Mono (specs). Non-blocking. --}}
     @php($fonts = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=League+Spartan:wght@500;600;700&display=swap')
@@ -61,18 +62,6 @@
     @livewireScripts
     <script src="{{ versioned_asset('assets/js/site.js') }}" defer></script>
     @stack('scripts')
-
-    {{-- Tawk.to live chat --}}
-    <script>
-        var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
-        (function () {
-            var s1 = document.createElement('script'), s0 = document.getElementsByTagName('script')[0];
-            s1.async = true;
-            s1.src = 'https://embed.tawk.to/6a626250ab56b61d4772470e/1ju85036n';
-            s1.charset = 'UTF-8';
-            s1.setAttribute('crossorigin', '*');
-            s0.parentNode.insertBefore(s1, s0);
-        })();
-    </script>
+    {{-- Tawk.to live chat is loaded on first interaction by site.partials.analytics. --}}
 </body>
 </html>
