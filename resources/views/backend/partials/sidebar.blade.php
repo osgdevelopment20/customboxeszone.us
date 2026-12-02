@@ -180,8 +180,8 @@
 
                 @can('generate-sitemap')
                 <li class="nav-item">
-                    <a class="nav-link menu-link" target="_blank" href="{{route('sitemap.xml')}}">
-                        <i class="ri-honour-line"></i> <span data-key="t-widgets">Generate Sitemap</span>
+                    <a class="nav-link menu-link {{request()->routeIs('dashboard.sitemap.*') ? 'active': ''}}" href="{{route('dashboard.sitemap.index')}}">
+                        <i class="ri-road-map-line"></i> <span data-key="t-widgets">Generate Sitemap</span>
                     </a>
                 </li>
                 @endcan
