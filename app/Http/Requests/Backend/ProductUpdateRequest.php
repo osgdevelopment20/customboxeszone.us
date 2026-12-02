@@ -35,6 +35,7 @@ class ProductUpdateRequest extends FormRequest
             'product_front_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,avif|max:10240',
             'product_back_image' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,avif|max:10240',
             'product_multiple_images.*' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,avif|max:10240',
+            'price_from' => 'nullable|numeric|min:0.01|max:99999',
             'client_story.*.image' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,avif|max:10240',
 
         ];
@@ -52,5 +53,10 @@ class ProductUpdateRequest extends FormRequest
                 'meta_title.required' => 'Meta title is Required',
                 'meta_description.required' => 'Meta Description is Required',
             ];
+    }
+
+    public function attributes()
+    {
+        return ['price_from' => 'starting price'];
     }
 }

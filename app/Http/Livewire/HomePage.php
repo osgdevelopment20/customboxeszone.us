@@ -74,7 +74,7 @@ class HomePage extends Component
         $this->overallRating = $reviewsData['overallRating'];
         $this->totalReviews = $reviewsData['totalReviews'];
         
-        return view('livewire.home-page');
+        return view('livewire.site.home-page');
 
     }
 

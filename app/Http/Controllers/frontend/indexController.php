@@ -39,6 +39,14 @@ class indexController extends Controller
             $results = Product::query()
                 ->where("product_name", "LIKE", "%{$search}%")->limit(20)->get();
 
+            // The redesigned header asks for JSON; the legacy header still takes the HTML list below.
+            if ($request->wantsJson()) {
+                return response()->json($results->map(fn ($product) => [
+                    'name' => $product->product_name,
+                    'url' => route('page', $product->slug),
+                ])->values());
+            }
+
             $output = '<ul class="dropdown-menu " style="display: block;position: absolute;left: 0; max-height: 280px;overflow-x: auto;">';
             foreach ($results as $product) {
 
@@ -52,11 +60,16 @@ class indexController extends Controller
 
     public function SearchPage(Request $request)
     {
-        $search = $request->input('search');
-        
+        $search = trim((string) $request->input('search'));
+
+        // 24 per page: a short term like "box" matches thousands of products.
         $products = Product::query()
-            ->where("product_name", "LIKE", "%{$search}%")->get();
-        return view('frontend.pages.search', compact('products'));
+            ->with(['media', 'category'])
+            ->where("product_name", "LIKE", "%{$search}%")
+            ->paginate(24)
+            ->withQueryString();
+
+        return view('site.pages.search', compact('products', 'search'));
     }
 
     

@@ -91,7 +91,7 @@ class CartPage extends Component
 
     public function render(CartService $cart)
     {
-        return view('livewire.cart-page', [
+        return view('livewire.site.cart-page', [
             'items' => $cart->items(),
             'totalQuantity' => $cart->totalQuantity(),
         ]);

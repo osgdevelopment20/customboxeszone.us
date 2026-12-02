@@ -46,7 +46,7 @@ class ReviewController extends Controller
                 $review->reviewer_photo
             );
 
-            return view('frontend.pages.review-detail', compact(
+            return view('site.pages.review-detail', compact(
                 'review',
                 'otherReviews',
                 'overallRating',

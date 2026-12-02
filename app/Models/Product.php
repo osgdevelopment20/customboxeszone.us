@@ -12,7 +12,10 @@ use Spatie\Image\Manipulations;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Spatie\SchemaOrg\ItemAvailability;
+use Spatie\SchemaOrg\OfferItemCondition;
 use Spatie\SchemaOrg\Schema;
+use App\Support\ProductPricing;
 use App\Traits\RestrictsMediaToImages;
 
 class Product extends Model implements HasMedia
@@ -26,6 +29,20 @@ class Product extends Model implements HasMedia
 
     protected $fillable = ['title'];
     public $timestamps = FALSE;
+
+    protected $casts = [
+        'price_from' => 'decimal:2',
+    ];
+
+    /**
+     * The "From" price shown on the page, in the JSON-LD and in the Merchant feed.
+     *
+     * @return array{from: float, source: string}
+     */
+    public function listingPrice(): array
+    {
+        return ProductPricing::forProduct($this);
+    }
 
     public function registerMediaCollections(): void
     {
@@ -95,7 +112,16 @@ class Product extends Model implements HasMedia
             ->description($this->meta_description)
             ->brand(Schema::brand()->name(config('app.name')))
             ->sku($this->product_name . '_' . $this->id)
-            ->mpn("mpn_{$this->id}");
+            ->mpn("mpn_{$this->id}")
+            // Same price as the page and the Merchant feed (ProductPricing).
+            ->offers(
+                Schema::offer()
+                    ->url(route('page', $this->slug))
+                    ->price(ProductPricing::decimal($this->listingPrice()['from']))
+                    ->priceCurrency(ProductPricing::CURRENCY)
+                    ->availability(ItemAvailability::InStock)
+                    ->itemCondition(OfferItemCondition::NewCondition)
+            );
 
         return $schema;
     }

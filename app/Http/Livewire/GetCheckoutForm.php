@@ -47,12 +47,12 @@ class GetCheckoutForm extends Component
 
     public function locationDetected($data)
     {
-        $this->ip_address = $data['ip'];
-        $this->city = $data['city'];
-        $this->region = $data['region'];
-        $this->country = $data['country'];
-        $this->location = $data['location'];
-        $this->postal = $data['postal'];
+        $this->ip_address = $data['ip'] ?? null;
+        $this->city = $data['city'] ?? null;
+        $this->region = $data['region'] ?? null;
+        $this->country = $data['country'] ?? null;
+        $this->location = $data['location'] ?? null;
+        $this->postal = $data['postal'] ?? null;
     }
 
     protected function rules()
@@ -104,6 +104,23 @@ class GetCheckoutForm extends Component
             $this->product = Product::find($this->item_id);
             if ($this->product) {
                 $this->product_name = $this->product->product_title ?? $this->product->product_name ?? null;
+            }
+        }
+    }
+
+    /**
+     * Drop one uploaded artwork file before submitting (the remove button in the file list).
+     */
+    public function removeArtwork($index)
+    {
+        if (is_array($this->art_design) && array_key_exists($index, $this->art_design)) {
+            array_splice($this->art_design, $index, 1);
+
+            // File indexes shift after a removal, so clear every per-file error.
+            foreach (array_keys($this->getErrorBag()->messages()) as $key) {
+                if (str_starts_with($key, 'art_design')) {
+                    $this->resetValidation($key);
+                }
             }
         }
     }
@@ -180,7 +197,7 @@ class GetCheckoutForm extends Component
 
     public function render()
     {
-        return view('livewire.get-checkout-form');
+        return view('livewire.site.get-checkout-form');
     }
 }
 

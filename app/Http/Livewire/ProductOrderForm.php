@@ -85,6 +85,20 @@ class ProductOrderForm extends Component
         $this->validateOnly($propertyName);
     }
 
+    public function removeArtwork($index)
+    {
+        if (is_array($this->artwork) && array_key_exists($index, $this->artwork)) {
+            array_splice($this->artwork, $index, 1);
+
+            // File indexes shift after a removal, so clear every per-file error.
+            foreach (array_keys($this->getErrorBag()->messages()) as $key) {
+                if (str_starts_with($key, 'artwork')) {
+                    $this->resetValidation($key);
+                }
+            }
+        }
+    }
+
     /**
      * Submit the configuration as a one-off quote request.
      */
@@ -205,6 +219,6 @@ class ProductOrderForm extends Component
 
     public function render()
     {
-        return view('livewire.product-order-form');
+        return view('livewire.site.product-order-form');
     }
 }

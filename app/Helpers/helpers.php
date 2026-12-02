@@ -167,3 +167,77 @@ if (! function_exists('upload_url')) {
         return Storage::disk('public')->url($path);
     }
 }
+
+if (! function_exists('versioned_asset')) {
+    /**
+     * asset() with the file's modification time appended, so a re-uploaded
+     * stylesheet or script is fetched fresh past Cloudflare and browser caches.
+     */
+    function versioned_asset(string $path): string
+    {
+        $file = public_path($path);
+
+        return asset($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
+    }
+}
+
+if (! function_exists('default_faqs')) {
+    /**
+     * The general FAQs shown on the homepage and on product pages that have
+     * no FAQs of their own. Each item: ['question' => ..., 'answer' => ...].
+     */
+    function default_faqs(): array
+    {
+        return [
+                [
+                    'question' => 'How to Calculate or Measure the Sizes Boxes?',
+                    'answer' => 'To measure the size of your Boxes, follow these steps: Diameter: Measure the circular width of the box from one edge to the opposite edge. Height: Measure from the bottom of the box to the top.'
+                ],
+                [
+                    'question' => 'What is Your Standard Turnaround Time?',
+                    'answer' => 'Our standard production turnaround time is 8 to 12 business days after final design approval. This includes printing, die-cutting, and finishing processes. Shipping times may vary based on your location.'
+                ],
+                [
+                    'question' => 'What is Your Urgent Turnaround Time?',
+                    'answer' => 'For urgent orders, we offer rush production with a 4 to 6 business days turnaround. If you need expedited delivery, let us know at the time of ordering, and we’ll prioritize your request.'
+                ],
+                [
+                    'question' => 'How Many Colors Can I Print on My Boxes?',
+                    'answer' => 'We offer full-color CMYK and PMS printing, meaning you can print as many colors as you like without limitations. Whether you want a single-color minimalist look or a vibrant, multi-color design, we have advanced printing technology to bring your vision to life.'
+                ],
+                [
+                    'question' => 'What is the Maximum Order You Can Process Per Month?',
+                    'answer' => 'We can handle bulk orders efficiently, processing up to 500,000+ Boxes per month. Whether you need a small batch or a large-scale production run, we have the capacity and resources to meet your demands.'
+                ],
+                [
+                    'question' => 'Where is Your Packaging Manufactured?',
+                    'answer' => 'Our Boxes are proudly manufactured in our state-of-the-art production facility, located in the USA, UK and Middle East.'
+                ],
+                [
+                    'question' => 'How Can I Order a Physical Sample Before Placing a Mass Order?',
+                    'answer' => 'We offer physical samples for bulk orders so you can check the quality, size, and design before placing a bulk order.'
+                ],
+                [
+                    'question' => 'How Does Your Design Team Help with My Project?',
+                    'answer' => 'Our expert in-house design team provides 100% free design support to bring your packaging ideas to life.'
+                ],
+                [
+                    'question' => 'How Can I Review the Box Before It Is Printed?',
+                    'answer' => 'Before printing, we provide a 3D digital proof (mockup) or a physical sample (upon request). This ensures you can review every detail—colors, design alignment, and overall look—before final production. We only proceed once you approve the design.'
+                ]
+        ];
+    }
+}
+
+if (! function_exists('clean_editor_html')) {
+    /**
+     * Tidy HTML saved by the admin editor for display: drop the literal "\n"
+     * sequences it stores between tags and turn **markdown bold** into <strong>.
+     */
+    function clean_editor_html(?string $html): string
+    {
+        $html = str_replace(['\r\n', '\n'], '', (string) $html);
+
+        return preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $html);
+    }
+}

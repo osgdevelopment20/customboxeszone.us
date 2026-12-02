@@ -7,6 +7,18 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Storefront styles (Tailwind CSS)
+
+The redesigned storefront uses Tailwind CSS v4. Design tokens (colors, type, radii, shadows) live in `resources/css/site.css` and follow the design system at https://claude.ai/artifact/6vprtrG2nq9tCeMoFiu62i.
+
+- `npm run css:dev` rebuilds `public/assets/css/site.css` on every save.
+- `npm run css:build` writes the minified file. **Commit it**: the server has no Node, so the built file is what gets deployed.
+- Templates for the new design live in `resources/views/site`, `resources/views/components/site` (`<x-site.button>`, `<x-site.icon>`, …) and `resources/views/livewire/site`. Only those folders are scanned for classes.
+- Behaviour (menus, drawer, search, tabs, carousels) is plain JavaScript in `public/assets/js/site.js`.
+- After deploying, clear the response cache (`/run/cache-command`), or visitors keep seeing cached HTML.
+
+Pages move to the new layout (`site.layouts.app`) one at a time. Pages still on `frontend.layouts.app` use the legacy Evara CSS, which gets deleted once the last page has moved.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

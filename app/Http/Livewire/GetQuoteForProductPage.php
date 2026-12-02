@@ -23,7 +23,7 @@ class GetQuoteForProductPage extends Component
     public $width;
     public $height;
     public $quantity;
-    public $units;
+    public $units = 'inches';
     public $quantity2;
     public $notes;
     public $source_page;
@@ -34,6 +34,9 @@ class GetQuoteForProductPage extends Component
     public $region;
     public $location;
     public $postal;
+
+    /** Show the artwork upload. The homepage hides it to keep the hero form short. */
+    public $withArtwork = true;
 
     protected $listeners = ['locationDetected'];
 
@@ -101,9 +104,24 @@ class GetQuoteForProductPage extends Component
         $this->validateOnly($propertyName);
     }
 
-    public function mount($source_page = null)
+    public function mount($source_page = null, $withArtwork = true)
     {
         $this->source_page = $source_page ?? request()->fullUrl();
+        $this->withArtwork = filter_var($withArtwork, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    public function removeArtwork($index)
+    {
+        if (is_array($this->art_design) && array_key_exists($index, $this->art_design)) {
+            array_splice($this->art_design, $index, 1);
+
+            // File indexes shift after a removal, so clear every per-file error.
+            foreach (array_keys($this->getErrorBag()->messages()) as $key) {
+                if (str_starts_with($key, 'art_design')) {
+                    $this->resetValidation($key);
+                }
+            }
+        }
     }
 
     public function saveQuote()
@@ -168,6 +186,6 @@ class GetQuoteForProductPage extends Component
 
     public function render()
     {
-        return view('livewire.get-quote-for-product-page');
+        return view('livewire.site.quote-form');
     }
 }

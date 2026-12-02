@@ -137,7 +137,7 @@ class CheckoutPage extends Component
 
     public function render(CartService $cart)
     {
-        return view('livewire.checkout-page', [
+        return view('livewire.site.checkout-page', [
             'items' => $cart->items(),
             'totalQuantity' => $cart->totalQuantity(),
         ]);

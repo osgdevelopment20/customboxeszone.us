@@ -44,6 +44,18 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+                        <div class="mb-3">
+                            <label for="price_from" class="form-label">Starting price (USD per unit)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" min="0.01" max="99999" class="form-control @error('price_from') is-invalid @enderror"
+                                       id="price_from" name="price_from" value="{{ old('price_from', $product->price_from) }}" placeholder="{{ number_format(\App\Support\ProductPricing::defaultPrice(), 2) }}">
+                                @error('price_from')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            <small class="form-text text-muted">Shown as &ldquo;Price &middot; From&rdquo; on the product page and sent to Google Merchant. Leave empty to use the default starting price from Settings (${{ number_format(\App\Support\ProductPricing::defaultPrice(), 2) }}).</small>
+                        </div>
                     </div>
                 </div>
 

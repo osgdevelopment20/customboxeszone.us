@@ -14,7 +14,7 @@ class CartCounter extends Component
 
     public function render(CartService $cart)
     {
-        return view('livewire.cart-counter', [
+        return view('livewire.site.cart-counter', [
             'count' => $cart->count(),
             'totalQuantity' => $cart->totalQuantity(),
         ]);

@@ -140,6 +140,23 @@ class GetQuoteForm extends Component
         }
     }
 
+    /**
+     * Drop one uploaded artwork file before submitting (the remove button in the file list).
+     */
+    public function removeArtwork($index)
+    {
+        if (is_array($this->art_design) && array_key_exists($index, $this->art_design)) {
+            array_splice($this->art_design, $index, 1);
+
+            // File indexes shift after a removal, so clear every per-file error.
+            foreach (array_keys($this->getErrorBag()->messages()) as $key) {
+                if (str_starts_with($key, 'art_design')) {
+                    $this->resetValidation($key);
+                }
+            }
+        }
+    }
+
     public function saveQuote()
     {
         $this->validate();
@@ -219,7 +236,7 @@ class GetQuoteForm extends Component
 
     public function render()
     {
-        return view('livewire.get-quote-form');
+        return view('livewire.site.get-quote-form');
     }
 
 

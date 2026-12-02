@@ -1,6 +1,7 @@
-@extends('frontend.layouts.app')
-@section('title')
-    Home
+@extends('site.layouts.app')
+
+@section('schema')
+    @include('site.partials.faq-schema', ['faqs' => default_faqs()])
 @endsection
 
 @section('content')

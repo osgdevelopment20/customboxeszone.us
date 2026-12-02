@@ -158,7 +158,7 @@ class AllProductsPage extends Component
 
     public function render()
     {
-        return view('livewire.all-products-page', [
+        return view('livewire.site.all-products-page', [
             'categories' => $this->categories,
             'products' => $this->products,
             'total' => $this->total,
