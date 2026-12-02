@@ -322,6 +322,84 @@
         });
     }
 
+    /* Product gallery: a scroll-snap track (native swipe), thumbnails, arrows, a counter,
+       and hover zoom on fine pointers that swaps in the full-size image. */
+    function initGallery() {
+        $$('[data-gallery]').forEach(function (root) {
+            var track = $('[data-gallery-track]', root);
+            if (!track) return;
+            var slides = Array.prototype.slice.call(track.children);
+            var thumbs = $$('[data-gallery-thumb]', root);
+            var prev = $('[data-gallery-prev]', root);
+            var next = $('[data-gallery-next]', root);
+            var count = $('[data-gallery-count]', root);
+            var current = 0;
+
+            var go = function (i) {
+                i = Math.max(0, Math.min(slides.length - 1, i));
+                track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+            };
+            var sync = function () {
+                var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+                if (i === current && count && count.dataset.ready) return;
+                current = i;
+                thumbs.forEach(function (t) {
+                    if (Number(t.dataset.galleryThumb) === i) t.setAttribute('aria-current', 'true');
+                    else t.removeAttribute('aria-current');
+                });
+                if (count) { count.textContent = (i + 1) + ' / ' + slides.length; count.dataset.ready = '1'; }
+                if (prev) prev.disabled = i === 0;
+                if (next) next.disabled = i === slides.length - 1;
+            };
+
+            thumbs.forEach(function (t) { t.addEventListener('click', function () { go(Number(t.dataset.galleryThumb)); }); });
+            if (prev) prev.addEventListener('click', function () { go(current - 1); });
+            if (next) next.addEventListener('click', function () { go(current + 1); });
+            track.addEventListener('scroll', function () { window.requestAnimationFrame(sync); }, { passive: true });
+            track.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+            });
+            sync();
+
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            $$('[data-zoom]', root).forEach(function (fig) {
+                var img = $('img', fig);
+                if (!img) return;
+                fig.style.cursor = 'zoom-in';
+                fig.addEventListener('mouseenter', function () {
+                    if (fig.dataset.zoomSrc && !fig.dataset.zoomLoaded) {
+                        fig.dataset.zoomLoaded = '1';
+                        var full = new Image();
+                        full.onload = function () { img.src = fig.dataset.zoomSrc; };
+                        full.src = fig.dataset.zoomSrc;
+                    }
+                });
+                fig.addEventListener('mousemove', function (e) {
+                    var r = fig.getBoundingClientRect();
+                    img.style.transformOrigin = ((e.clientX - r.left) / r.width * 100) + '% ' + ((e.clientY - r.top) / r.height * 100) + '%';
+                    img.style.transform = 'scale(2)';
+                });
+                fig.addEventListener('mouseleave', function () { img.style.transform = ''; });
+            });
+        });
+    }
+
+    /* Quantity steppers: [data-stepper] with an input and [data-step] buttons. */
+    function initSteppers() {
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('[data-step]') : null;
+            if (!btn) return;
+            var root = btn.closest('[data-stepper]');
+            var input = root && $('input', root);
+            if (!input) return;
+            var value = (parseInt(input.value, 10) || 0) + Number(btn.dataset.step);
+            input.value = Math.max(1, value);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+
     /* "Read more" for long content: [data-expand] with [data-expand-body] and [data-expand-toggle].
        Collapsing happens only here, so without JavaScript the full text shows. */
     function initExpand() {
@@ -374,6 +452,8 @@
         initSearch();
         initTabs();
         initCarousels();
+        initGallery();
+        initSteppers();
         initExpand();
         initNumericInputs();
     });

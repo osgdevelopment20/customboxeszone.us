@@ -288,6 +288,7 @@
   .cbz-prose li + li { margin-top: 0.35em; }
   .cbz-prose strong { font-weight: 600; }
   .cbz-prose img { border-radius: var(--radius-md); }
+  .cbz-prose hr { margin: 1.75em 0; border: 0; border-top: 1px solid var(--color-line); }
   .cbz-prose table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .cbz-prose th, .cbz-prose td { border-bottom: 1px solid var(--color-line); padding: 8px 12px 8px 0; text-align: left; }
 }

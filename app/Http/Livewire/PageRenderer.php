@@ -115,19 +115,19 @@ class PageRenderer extends Component
                 $overallRating = $googleReviewsService->getOverallRating();
                 $totalReviews = $googleReviewsService->getTotalReviews();
 
-                return view('livewire.pages.product-detail', [
+                return view('livewire.site.product', [
                     'product' => $product,
                     'relatedProducts' => $this->getRelatedProducts($product),
                     'clientStories' => $this->getClientStories($product),
                     'productFaqs' => $productFaqs,
                     'variations' => $product->variations()->where('status', 1)->orderBy('sort_order')->get(),
-                    'breadcrumbData' => $this->generateProductBreadcrumb($product,$mainCategory),
+                    'mainCategory' => $mainCategory,
                     'schemaData' => $this->generateProductSchema($product,$mainCategory,$productFaqs),
                     'faqSchema' => $this->generateProductFaqSchema($product),
                     'googleReviews' => $googleReviews,
                     'overallRating' => $overallRating,
                     'totalReviews' => $totalReviews
-                ])->extends('frontend.layouts.app')
+                ])->extends('site.layouts.app')
                     ->section('content');
             }
 
@@ -502,21 +502,4 @@ class PageRenderer extends Component
         return $schema->toScript();
     }
 
-    private function generateProductBreadcrumb($product,$mainCategory)
-    {
-        return sprintf(
-            '<a style="color:#E62A16;" href="%s">Home</a> / ' .
-            '<a style="color:#E62A16;" href="%s">Box By Industry</a> / ' .
-            '<a style="color:#E62A16;" href="%s">%s</a> / ' .
-            '<a style="color:#E62A16;" href="%s">%s</a> / ' .
-            '<a style="color:#757474;" href="#">%s</a>',
-            route('index'),
-            route('allcategories'),
-            route('page', $mainCategory->slug),
-            e($mainCategory->name),
-            route('page', $product->category[0]->slug),
-            e($product->category[0]->name),
-            e($product->product_name)
-        );
-    }
 }
