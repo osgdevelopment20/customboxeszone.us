@@ -95,6 +95,8 @@ class SettingController extends Controller
             'address' => $shortField,
             'address_2' => $shortField,
             'address_3' => $shortField,
+            // Default "From" price (App\Support\ProductPricing): shown on product pages and sent to Google Merchant.
+            'default_price' => ['nullable', 'numeric', 'min:0.01', 'max:99999'],
             'facebook' => $shortField,
             'linkedin' => $shortField,
             'instagram' => $shortField,

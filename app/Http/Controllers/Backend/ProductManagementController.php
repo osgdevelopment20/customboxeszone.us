@@ -37,6 +37,8 @@ class ProductManagementController extends Controller
         $product->product_title       = $request->product_title;
         $product->product_name        = $request->product_name;
         $product->slug                = $request->slug;
+        // Empty = use the default price from Settings (App\Support\ProductPricing).
+        $product->price_from          = $request->filled('price_from') ? round((float) $request->price_from, 2) : null;
         $product->product_description = $request->product_description ?? '';
         $product->product_detail      = $request->product_detail ?? '';
         $product->meta_keywords       = $request->meta_keywords;
@@ -147,6 +149,8 @@ class ProductManagementController extends Controller
         $product->product_title       = $request->product_title;
         $product->product_name        = $request->product_name;
         $product->slug        = $request->slug;
+        // Empty = use the default price from Settings (App\Support\ProductPricing).
+        $product->price_from          = $request->filled('price_from') ? round((float) $request->price_from, 2) : null;
         $product->product_description = $request->product_description ?? '';
         $product->product_detail      = $request->product_detail ?? '';
         $product->meta_keywords       = $request->meta_keywords;

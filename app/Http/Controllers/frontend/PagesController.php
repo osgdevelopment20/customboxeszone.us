@@ -349,20 +349,12 @@ class PagesController extends Controller
     }
 
     /**
-     * Placeholder price: pseudo-random per product, but stable between runs
-     * (derived from the product id), so it doesn't change every time /sitemap loads.
-     * Range: MERCHANT_PRICE_MIN to MERCHANT_PRICE_MAX.
+     * The same "From" price the product page and its JSON-LD show (ProductPricing):
+     * the product's own price, else the default from Settings.
      */
-    private const MERCHANT_PRICE_MIN = 0.80;
-    private const MERCHANT_PRICE_MAX = 1.50;
-
     private function merchantPrice($product): float
     {
-        $min   = (int) round(self::MERCHANT_PRICE_MIN * 100);
-        $max   = (int) round(self::MERCHANT_PRICE_MAX * 100);
-        $cents = $min + (crc32('merchant-price-' . $product->id) % ($max - $min + 1));
-
-        return $cents / 100;
+        return $product->listingPrice()['from'];
     }
 
     /**

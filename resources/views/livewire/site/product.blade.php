@@ -4,6 +4,8 @@
     $category = $product->category[0] ?? null;
     $name = $product->product_title ?: $product->product_name;
     $rating = (float) ($overallRating ?: 4.3);
+    // Same price as the JSON-LD offer and the Google Merchant feed (App\Support\ProductPricing).
+    $price = $product->listingPrice();
 
     $gallery = $product->getMedia('product_gallery');
     if ($gallery->isEmpty()) {
@@ -100,6 +102,23 @@
                     </div>
 
                     <h1 class="text-display-lg text-ink">{{ $name }}</h1>
+
+                    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg bg-paper-alt px-5 py-4 ring-1 ring-line" data-product-price>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <p class="{{ $eyebrow }} text-ink-muted">Price · From</p>
+                                {{-- Matches the JSON-LD offer (InStock) and the Merchant feed ("in stock"). --}}
+                                <p class="inline-flex items-center gap-1.5 rounded-full bg-success-tint px-2.5 py-0.5 text-[13px] leading-5 font-semibold text-success">
+                                    <span class="size-2 rounded-full bg-success" aria-hidden="true"></span>In stock
+                                </p>
+                            </div>
+                            <p class="mt-1 flex items-baseline gap-2">
+                                <span class="text-display-md tabular-nums text-ink">{{ \App\Support\ProductPricing::format($price['from']) }}</span>
+                                <span class="text-body text-ink-muted">/ unit</span>
+                            </p>
+                        </div>
+                        <p class="max-w-64 text-body-sm text-ink-muted">Final price depends on size, quantity and finish, and is confirmed in your free quote.</p>
+                    </div>
 
                     @if (filled(strip_tags((string) $product->product_detail)))
                         <div class="text-body-lg text-ink-muted [&_a]:text-navy [&_a]:underline [&_p+p]:mt-3 [&_strong]:text-ink">

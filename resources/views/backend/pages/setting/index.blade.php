@@ -112,6 +112,24 @@
                                     @enderror
                                 </div>
 
+                                <div class="col-12 mt-4">
+                                    <h5 class="mb-1">Default product price</h5>
+                                    <p class="text-muted mb-2">
+                                        The &ldquo;Price &middot; From&rdquo; shown on every product page that has no price of its own, and sent to Google Merchant with the same value.
+                                        A product's own price (Products &rsaquo; Edit &rsaquo; Starting price) always wins.
+                                    </p>
+                                    <label for="default_price" class="form-label">Default starting price (USD per unit)</label>
+                                    <div class="input-group" style="max-width: 280px;">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" step="0.01" min="0.01" max="99999" class="form-control @error('default_price') is-invalid @enderror"
+                                               id="default_price" name="default_price" value="{{ old('default_price', \App\Support\ProductPricing::defaultPrice()) }}">
+                                        @error('default_price')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <small class="form-text text-muted">After changing it, click &ldquo;Generate Sitemap&rdquo; so the Google Merchant feed uses the new price.</small>
+                                </div>
+
                                 <div class="col-12 mt-3">
                                     <label for="footer_content" class="form-label">Footer Content</label>
                                     <input type="text" class="form-control @error('footer_content') is-invalid @enderror"
