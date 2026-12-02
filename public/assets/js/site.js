@@ -106,6 +106,7 @@
                 if (name) name.textContent = item.dataset.name;
                 if (link) link.href = item.href;
                 if (!img) return;
+                img.removeAttribute('data-defer-src'); // shown on demand now; initDeferredImages must not overwrite it
                 var src = item.dataset.preview;
                 if (!src) { img.hidden = true; return; }
                 img.hidden = false;
@@ -548,17 +549,90 @@
         });
     }
 
-    /* [data-open-chat] opens the Tawk.to chat window (falls back to the contact page's email link). */
+    /* [data-open-chat] opens the Tawk.to chat window. Tawk loads on first interaction
+       (site.partials.analytics), so if it isn't ready yet, load it and open on arrival;
+       fall back to the page's email link if it never arrives. */
     function initOpenChat() {
         document.addEventListener('click', function (e) {
             var btn = e.target.closest ? e.target.closest('[data-open-chat]') : null;
             if (!btn) return;
-            if (window.Tawk_API && typeof window.Tawk_API.maximize === 'function') {
-                window.Tawk_API.maximize();
-            } else {
+            var api = window.Tawk_API = window.Tawk_API || {};
+            if (typeof api.maximize === 'function') {
+                api.maximize();
+                return;
+            }
+            var opened = false;
+            var prevOnLoad = api.onLoad;
+            api.onLoad = function () {
+                if (typeof prevOnLoad === 'function') prevOnLoad();
+                opened = true;
+                api.maximize();
+            };
+            if (typeof window.cbzLoadThirdParty === 'function') window.cbzLoadThirdParty();
+            setTimeout(function () {
+                if (opened) return;
                 var mail = $('a[href^="mailto:"]');
                 if (mail) window.location.href = mail.href;
-            }
+            }, 6000);
+        });
+    }
+
+    /* [data-defer-src] (img or iframe): media near the first screen that is never the LCP (extra
+       gallery slides, thumbnails, blog cards, mega-menu images, the footer map). Native lazy-loading
+       still fetches these straight away because they sit within its look-ahead distance, so they
+       would compete with the hero image. Once the page has loaded, rendered ones get their real
+       src (native loading="lazy" still holds back far-away ones); ones inside hidden containers
+       (display:none, e.g. "show more" lists) wait until they are actually shown. */
+    function initDeferredImages() {
+        var els = $$('[data-defer-src]');
+        if (!els.length) return;
+        var swap = function (el) {
+            var src = el.getAttribute('data-defer-src');
+            if (!src) return;
+            el.removeAttribute('data-defer-src');
+            el.src = src;
+        };
+        var run = function () {
+            var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (!e.isIntersecting) return;
+                    io.unobserve(e.target);
+                    swap(e.target);
+                });
+            }, { rootMargin: '400px 0px' }) : null;
+            els.forEach(function (el) {
+                if (el.getClientRects().length || !io) swap(el);
+                else io.observe(el);
+            });
+        };
+        if (document.readyState === 'complete') run();
+        else window.addEventListener('load', run, { once: true });
+    }
+
+    /* Visitor location (ipinfo.io) for quote attribution. Livewire forms that want it contain a
+       [data-detect-location] marker; the lookup runs once, on the first focus inside such a
+       form (well before submit), instead of on every page load. */
+    function initLocationDetect() {
+        if (!$('[data-detect-location]')) return;
+        var done = false;
+        document.addEventListener('focusin', function (e) {
+            if (done || !e.target.closest) return;
+            var root = e.target.closest('[wire\\:id]');
+            if (!root || !$('[data-detect-location]', root)) return;
+            done = true;
+            fetch('https://ipinfo.io/json?token=a31372f75ab60a')
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    if (!window.Livewire) return;
+                    window.Livewire.emit('locationDetected', {
+                        ip: data.ip,
+                        city: data.city,
+                        region: data.region,
+                        country: data.country,
+                        postal: data.postal
+                    });
+                })
+                .catch(function () { /* location is optional */ });
         });
     }
 
@@ -648,6 +722,8 @@
         initProseTables();
         initFaqFilter();
         initOpenChat();
+        initDeferredImages();
+        initLocationDetect();
         initWhatsApp();
     });
 })();

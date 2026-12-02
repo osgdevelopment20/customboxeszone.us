@@ -181,6 +181,17 @@ if (! function_exists('versioned_asset')) {
     }
 }
 
+if (! function_exists('blank_image_src')) {
+    /**
+     * A 1×1 transparent GIF, used as the placeholder src of images whose real
+     * URL is set later from data-defer-src (site.js initDeferredImages).
+     */
+    function blank_image_src(): string
+    {
+        return 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    }
+}
+
 if (! function_exists('default_faqs')) {
     /**
      * The general FAQs shown on the homepage and on product pages that have

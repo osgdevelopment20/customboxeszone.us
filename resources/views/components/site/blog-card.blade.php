@@ -12,8 +12,9 @@
 <article {{ $attributes->merge(['class' => 'group relative flex min-w-0 flex-col overflow-hidden rounded-md bg-paper ring-1 ring-line transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift hover:ring-transparent']) }}>
     <div class="relative aspect-2/1 overflow-hidden bg-paper-alt">
         @if ($image)
-            <img src="{{ $image }}" alt="{{ $blog->blog_img_title ?: $blog->title }}" width="800" height="400"
-                 loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async"
+            {{-- Non-eager cards get their src after page load (site.js initDeferredImages) so they never compete with the hero image. --}}
+            <img @if ($eager) src="{{ $image }}" loading="eager" @else src="{{ blank_image_src() }}" data-defer-src="{{ $image }}" loading="lazy" @endif
+                 alt="{{ $blog->blog_img_title ?: $blog->title }}" width="800" height="400" decoding="async"
                  class="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
         @else
             <x-site.icon name="package" :size="48" :stroke="1.25" class="absolute inset-0 m-auto text-line-input" />

@@ -53,8 +53,9 @@
                         <div class="scrollbar-none flex snap-x snap-mandatory overflow-x-auto" tabindex="0" role="region" aria-label="Product photos" data-gallery-track>
                             @forelse ($gallery as $i => $media)
                                 <figure class="relative aspect-square w-full shrink-0 snap-center overflow-hidden" data-zoom data-zoom-src="{{ $media->getUrl() }}">
-                                    <img src="{{ $media->getUrl('l') }}" alt="{{ $media->name ?: $name . ' photo ' . ($i + 1) }}" width="590" height="590"
-                                         loading="{{ $i === 0 ? 'eager' : 'lazy' }}" @if ($i === 0) fetchpriority="high" @endif decoding="async"
+                                    {{-- Only the first photo loads up front (it is the LCP); the rest get their src after page load (site.js initDeferredImages). --}}
+                                    <img @if ($i === 0) src="{{ $media->getUrl('l') }}" loading="eager" fetchpriority="high" @else src="{{ blank_image_src() }}" data-defer-src="{{ $media->getUrl('l') }}" loading="lazy" @endif
+                                         alt="{{ $media->name ?: $name . ' photo ' . ($i + 1) }}" width="590" height="590" decoding="async"
                                          class="size-full object-contain transition-transform duration-200 ease-out">
                                 </figure>
                             @empty
@@ -77,7 +78,7 @@
                             @foreach ($gallery->take(5) as $i => $media)
                                 <button type="button" data-gallery-thumb="{{ $i }}" aria-label="Show photo {{ $i + 1 }}" @if ($i === 0) aria-current="true" @endif
                                         class="aspect-square cursor-pointer overflow-hidden rounded-md bg-paper-alt opacity-70 ring-1 ring-line transition hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-2 aria-[current=true]:ring-navy">
-                                    <img src="{{ $media->getUrl('s') }}" alt="" width="120" height="120" loading="lazy" decoding="async" class="size-full object-cover">
+                                    <img src="{{ blank_image_src() }}" data-defer-src="{{ $media->getUrl('s') }}" alt="" width="120" height="120" loading="lazy" decoding="async" class="size-full object-cover">
                                 </button>
                             @endforeach
                         </div>

@@ -136,22 +136,6 @@
         </div>
     @endif
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            fetch('https://ipinfo.io/json?token=a31372f75ab60a')
-                .then(function (response) { return response.json(); })
-                .then(function (data) {
-                    if (window.Livewire) {
-                        window.Livewire.emit('locationDetected', {
-                            ip: data.ip,
-                            city: data.city,
-                            region: data.region,
-                            country: data.country,
-                            postal: data.postal
-                        });
-                    }
-                })
-                .catch(function () { /* location is optional */ });
-        });
-    </script>
+    {{-- Visitor location lookup runs on first focus in this form (site.js initLocationDetect). --}}
+    <template data-detect-location></template>
 </div>
