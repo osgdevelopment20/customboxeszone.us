@@ -562,6 +562,71 @@
         });
     }
 
+    /*
+     * Floating WhatsApp chat ([data-whatsapp], site/partials/whatsapp.blade.php).
+     * First open shows a typing indicator, then the greeting; "Start chat" opens
+     * WhatsApp with the message pre-typed, plus the page the visitor was on.
+     */
+    function initWhatsApp() {
+        var root = $('[data-whatsapp]');
+        if (!root) return;
+        var toggle = $('[data-whatsapp-toggle]', root);
+        var panel = $('[data-whatsapp-panel]', root);
+        var typing = $('[data-whatsapp-typing]', root);
+        var message = $('[data-whatsapp-message]', root);
+        var start = $('[data-whatsapp-start]', root);
+        var badge = $('[data-whatsapp-badge]', root);
+        var time = $('[data-whatsapp-time]', root);
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var greeted = false;
+
+        start.href = 'https://wa.me/' + root.getAttribute('data-whatsapp-number') + '?text=' +
+            encodeURIComponent(root.getAttribute('data-whatsapp-text') + '\n\n' + window.location.href);
+
+        function showMessage() {
+            typing.hidden = true;
+            message.hidden = false;
+        }
+
+        function open() {
+            panel.hidden = false;
+            toggle.setAttribute('aria-expanded', 'true');
+            if (badge) badge.hidden = true;
+            if (!greeted) {
+                greeted = true;
+                time.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                if (reduceMotion) {
+                    showMessage();
+                } else {
+                    typing.hidden = false;
+                    setTimeout(showMessage, 1500);
+                }
+            }
+            // Focus the dialog itself (no ring); Tab then reaches Close and Start chat.
+            panel.focus({ preventScroll: true });
+        }
+
+        function close(returnFocus) {
+            panel.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+            if (returnFocus) toggle.focus();
+        }
+
+        toggle.addEventListener('click', function () {
+            if (panel.hidden) open();
+            else close(false);
+        });
+        $$('[data-whatsapp-close]', root).forEach(function (btn) {
+            btn.addEventListener('click', function () { close(true); });
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !panel.hidden) close(true);
+        });
+        document.addEventListener('click', function (e) {
+            if (!panel.hidden && !root.contains(e.target)) close(false);
+        });
+    }
+
     var ready = function (fn) {
         if (document.readyState !== 'loading') fn();
         else document.addEventListener('DOMContentLoaded', fn);
@@ -583,5 +648,6 @@
         initProseTables();
         initFaqFilter();
         initOpenChat();
+        initWhatsApp();
     });
 })();
