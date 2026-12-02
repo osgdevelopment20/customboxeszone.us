@@ -400,6 +400,40 @@
         });
     }
 
+    /* "Quote this size" on the product page: [data-prefill-size] copies a standard size into the
+       order form (#o-length, #o-width, #o-height and the unit radios) and scrolls to it. */
+    function initPrefillSize() {
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest ? e.target.closest('[data-prefill-size]') : null;
+            if (!btn) return;
+            var form = document.getElementById('quote');
+            if (!form) return;
+            var changed = [];
+            ['length', 'width', 'height'].forEach(function (field) {
+                var input = document.getElementById('o-' + field);
+                if (!input) return;
+                input.value = btn.dataset[field] || '';
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+                if (input.value) changed.push(input);
+            });
+            var unit = btn.dataset.units && $('input[name="o-units"][value="' + btn.dataset.units + '"]', form);
+            if (unit && !unit.checked) {
+                unit.checked = true;
+                unit.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+            changed.forEach(function (input) {
+                if (input.animate && !reduce) {
+                    input.animate([{ backgroundColor: '#fdeedf' }, { backgroundColor: '#ffffff' }], { duration: 1600, easing: 'ease-out' });
+                }
+            });
+            var first = document.getElementById('o-name');
+            if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, reduce ? 0 : 500);
+        });
+    }
+
     /* "Read more" for long content: [data-expand] with [data-expand-body] and [data-expand-toggle].
        Collapsing happens only here, so without JavaScript the full text shows. */
     function initExpand() {
@@ -454,6 +488,7 @@
         initCarousels();
         initGallery();
         initSteppers();
+        initPrefillSize();
         initExpand();
         initNumericInputs();
     });

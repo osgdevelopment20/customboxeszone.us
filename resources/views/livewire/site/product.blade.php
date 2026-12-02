@@ -94,6 +94,9 @@
                             </span>
                             {{ number_format($rating, 1) }} · 40 Google reviews
                         </a>
+                        <a href="#specifications" class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[13px] leading-5 font-medium text-navy underline decoration-1 underline-offset-4 hover:decoration-2">
+                            <x-site.icon name="ruler" :size="14" />{{ isset($variations) && $variations->isNotEmpty() ? 'Sizes & prices' : 'Specifications' }}
+                        </a>
                     </div>
 
                     <h1 class="text-display-lg text-ink">{{ $name }}</h1>
@@ -121,6 +124,9 @@
     </section>
 
     @include('site.sections.promises')
+
+    {{-- ===================== SPECIFICATIONS ===================== --}}
+    @include('site.sections.specs', ['variations' => $variations ?? collect()])
 
     {{-- ===================== DESCRIPTION ===================== --}}
     @include('site.sections.about', [
