@@ -52,6 +52,31 @@
                                 </div>
                                 @endforeach
 
+                                <div class="col-12 mt-4">
+                                    <h5 class="mb-1">WhatsApp chat</h5>
+                                    <p class="text-muted mb-2">The green chat button at the bottom-left of every page. Visitors see your greeting, then open WhatsApp with a message ready to send.</p>
+                                    <div class="row g-3">
+                                        <div class="col-md-5">
+                                            <label for="whatsapp" class="form-label">WhatsApp number</label>
+                                            <input type="text" class="form-control @error('whatsapp') is-invalid @enderror" id="whatsapp" name="whatsapp"
+                                                   value="{{ old('whatsapp', sys_settings('whatsapp')) }}" placeholder="+1 800 203 6657" maxlength="25" inputmode="tel">
+                                            @error('whatsapp')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                            <small class="form-text text-muted">With country code. Leave empty to hide the button.</small>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <label for="whatsapp_greeting" class="form-label">Greeting message</label>
+                                            <textarea class="form-control @error('whatsapp_greeting') is-invalid @enderror" id="whatsapp_greeting" name="whatsapp_greeting"
+                                                      rows="2" maxlength="300" placeholder="{{ \App\Support\WhatsAppChat::DEFAULT_GREETING }}">{{ old('whatsapp_greeting', sys_settings('whatsapp_greeting')) }}</textarea>
+                                            @error('whatsapp_greeting')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                            <small class="form-text text-muted">Shown after the typing animation. Leave empty for the default.</small>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="col-12 mt-3">
                                     <label for="facebook" class="form-label">Facebook URL</label>
                                     <input type="text" class="form-control @error('facebook') is-invalid @enderror"
