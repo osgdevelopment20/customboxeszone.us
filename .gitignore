@@ -2,6 +2,12 @@
 /public/build
 /public/hot
 /public/storage
+# Generated on Dashboard > Generate Sitemap (App\Services\SitemapGenerator)
+/public/sitemap.xml
+/public/images-sitemap.xml
+/public/google-merchant-feed.xml
+/public/google-merchant-local-feed.xml
+/public/*.xml.tmp*
 /storage/*.key
 /vendor
 .env

@@ -20,6 +20,7 @@ use App\Http\Controllers\Backend\UserManagement\PermissionsController;
 use App\Http\Controllers\Backend\UserManagement\RolesController;
 use App\Http\Controllers\Backend\UserManagement\UsersController;
 use App\Http\Controllers\Backend\SettingController;
+use App\Http\Controllers\Backend\SitemapController;
 use App\Http\Controllers\Admin\GoogleReviewController;
 use App\Http\Controllers\Admin\GoogleReviewsScraperController;
 use App\Http\Controllers\Admin\GoogleMapsDataController;
@@ -419,6 +420,14 @@ Route::group(['namespace' => 'backend', 'as' => 'dashboard.', 'prefix' => 'dashb
         });
     });
 
+    // Sitemaps and the Google Merchant feed (with its category/product exclusions).
+    Route::group(['prefix' => 'generate-sitemap', 'as' => 'sitemap.', 'middleware' => 'permission:generate-sitemap'], function () {
+        Route::get('/', [SitemapController::class, 'index'])->name('index');
+        Route::post('generate', [SitemapController::class, 'generate'])->name('generate');
+        Route::post('merchant-feed', [SitemapController::class, 'merchantFeed'])->name('merchant-feed');
+        Route::get('products', [SitemapController::class, 'products'])->name('products');
+    });
+
  //   Orders (Original Orders)
     Route::group(['prefix' => 'old-orders', 'as' => 'order.', 'middleware' => 'permission:manage-orders'], function () {
         Route::get('/', [OrderController::class, 'index'])->name('index');
@@ -540,7 +549,8 @@ Route::middleware(['schemaOrg'])->group(function() {
     Route::get('box-by-industry/{slug}', [PagesController::class, 'SubCategory'])->name('sub.category');
     Route::get('box-by-industry/{categorySlug}/{subcategorySlug}', [PagesController::class, 'ProductByCategory'])->name('product.by.category');
 //Route::get('/{slug}',[PagesController::class, 'ProductDetail'])->name('product.detail');
-    Route::get('generate-sitemap', [PagesController::class, 'sitemap'])->middleware(['auth', 'dashboard', 'permission:generate-sitemap'])->name('sitemap.xml');
+    // Old address of the sitemap generator; the page now lives in the dashboard.
+    Route::redirect('generate-sitemap', '/dashboard/generate-sitemap');
 
 
     // Catch-all page renderer. The constraints keep static-asset requests
