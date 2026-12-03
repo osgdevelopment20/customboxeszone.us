@@ -5,6 +5,7 @@
     Variants: primary (orange, once per view) · secondary (navy) · outline · text
               · light (white, on dark bands) · outline-light (white outline, on dark bands).
     Sizes: sm · md · lg.
+    href="#quote" renders a <button data-scroll-to="quote"> that scrolls there without a #fragment in the URL.
 --}}
 @props(['variant' => 'primary', 'size' => 'md', 'href' => null, 'type' => 'button', 'block' => false])
 @php
@@ -28,8 +29,14 @@
         $block ? 'flex w-full' : '',
     ]);
 @endphp
-@if ($href)
+@php
+    // href="#quote" etc. becomes a scroll button (site.js initCleanAnchors), so the URL never gets a #fragment.
+    $scrollTo = is_string($href) && strlen($href) > 1 && str_starts_with($href, '#') ? substr($href, 1) : null;
+@endphp
+@if ($href && ! $scrollTo)
     <a href="{{ $href }}" {{ $attributes->merge(['class' => $classes]) }}>{{ $slot }}</a>
+@elseif ($scrollTo)
+    <button type="button" data-scroll-to="{{ $scrollTo }}" {{ $attributes->merge(['class' => $classes]) }}>{{ $slot }}</button>
 @else
     <button type="{{ $type }}" {{ $attributes->merge(['class' => $classes]) }}>{{ $slot }}</button>
 @endif

@@ -56,7 +56,7 @@
             <nav aria-label="Breadcrumb">
                 <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-5 text-ink-muted">
                     <li class="inline-flex items-center gap-2"><a href="{{ route('index') }}" class="text-ink-muted no-underline hover:text-navy hover:underline">Home</a></li>
-                    <li class="inline-flex items-center gap-2"><x-site.icon name="chevron-right" :size="14" class="text-line-input" /><a href="{{ route('index') }}#reviews" class="text-ink-muted no-underline hover:text-navy hover:underline">Customer reviews</a></li>
+                    <li class="inline-flex items-center gap-2"><x-site.icon name="chevron-right" :size="14" class="text-line-input" /><a href="{{ route('index') }}" data-scroll-target="reviews" class="text-ink-muted no-underline hover:text-navy hover:underline">Customer reviews</a></li>
                     <li class="inline-flex items-center gap-2"><x-site.icon name="chevron-right" :size="14" class="text-line-input" /><span aria-current="page" class="font-medium text-ink">{{ $review->reviewer_name }}</span></li>
                 </ol>
             </nav>

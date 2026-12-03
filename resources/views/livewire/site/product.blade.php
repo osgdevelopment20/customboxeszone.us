@@ -91,15 +91,15 @@
                         @if ($category)
                             <a href="{{ route('page', $category->slug) }}" class="inline-flex items-center rounded-full bg-orange-tint px-3 py-1 text-[13px] leading-5 font-semibold text-orange-ink no-underline hover:bg-orange hover:text-on-orange">{{ $category->name }}</a>
                         @endif
-                        <a href="#reviews" class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[13px] leading-5 font-medium text-ink-muted no-underline hover:text-ink">
+                        <button type="button" data-scroll-to="reviews" class="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 text-[13px] leading-5 font-medium text-ink-muted no-underline hover:text-ink">
                             <span class="flex text-orange-ink" aria-hidden="true">
                                 @for ($s = 1; $s <= 5; $s++)<x-site.icon name="star" :size="14" :stroke="1.5" class="{{ $s <= floor($rating) ? 'fill-current' : '' }}" />@endfor
                             </span>
                             {{ number_format($rating, 1) }} · 40 Google reviews
-                        </a>
-                        <a href="#specifications" class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[13px] leading-5 font-medium text-navy underline decoration-1 underline-offset-4 hover:decoration-2">
+                        </button>
+                        <button type="button" data-scroll-to="specifications" class="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 text-[13px] leading-5 font-medium text-navy underline decoration-1 underline-offset-4 hover:decoration-2">
                             <x-site.icon name="ruler" :size="14" />{{ isset($variations) && $variations->isNotEmpty() ? 'Sizes & prices' : 'Specifications' }}
-                        </a>
+                        </button>
                     </div>
 
                     <h1 class="text-display-lg text-ink">{{ $name }}</h1>

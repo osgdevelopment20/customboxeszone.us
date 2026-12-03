@@ -218,6 +218,10 @@
   [data-surface="dark"] :focus-visible {
     outline-color: var(--color-white);
   }
+  /* Sections focused after an in-page scroll (site.js initCleanAnchors): no ring around the whole block. */
+  [data-scroll-focus]:focus-visible {
+    outline: none;
+  }
 
   ::selection {
     background-color: var(--color-navy-tint);

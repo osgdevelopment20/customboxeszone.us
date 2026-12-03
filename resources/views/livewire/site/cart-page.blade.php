@@ -82,13 +82,13 @@
                         $url = ! empty($item['product_slug']) ? route('page', $item['product_slug']) : null;
                     @endphp
                     <li class="grid grid-cols-[76px_minmax(0,1fr)] gap-4 rounded-lg bg-paper p-4 shadow-raise ring-1 ring-line sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-6 sm:p-5" wire:key="cart-row-{{ $rowId }}">
-                        <a href="{{ $url ?? '#' }}" class="block aspect-square overflow-hidden rounded-md bg-paper-alt ring-1 ring-line" tabindex="-1" aria-hidden="true">
+                        <{{ $url ? 'a' : 'span' }} @if ($url) href="{{ $url }}" tabindex="-1" @endif class="block aspect-square overflow-hidden rounded-md bg-paper-alt ring-1 ring-line" aria-hidden="true">
                             @if (! empty($item['image']))
                                 <img src="{{ $item['image'] }}" alt="" width="120" height="120" loading="lazy" decoding="async" class="size-full object-cover">
                             @else
                                 <span class="grid size-full place-items-center text-line-input"><x-site.icon name="package" :size="32" :stroke="1.25" /></span>
                             @endif
-                        </a>
+                        </{{ $url ? 'a' : 'span' }}>
 
                         <div class="flex min-w-0 flex-col gap-4">
                             <div class="flex items-start justify-between gap-3">
