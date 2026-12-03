@@ -104,7 +104,7 @@
                         <ol class="mt-3 flex flex-col border-l-2 border-line">
                             @foreach ($toc as $item)
                                 <li>
-                                    <a href="#{{ $item['id'] }}" class="-ml-0.5 block border-l-2 border-transparent py-1.5 pl-4 text-[14px] leading-5 text-ink-muted no-underline hover:border-navy hover:text-navy">{{ $item['label'] }}</a>
+                                    <button type="button" data-scroll-to="{{ $item['id'] }}" class="-ml-0.5 block w-full cursor-pointer border-l-2 border-transparent py-1.5 pl-4 text-left text-[14px] leading-5 text-ink-muted no-underline hover:border-navy hover:text-navy">{{ $item['label'] }}</button>
                                 </li>
                             @endforeach
                         </ol>

@@ -701,6 +701,79 @@
         });
     }
 
+    /* Clean URLs for in-page navigation: nothing ever adds a #fragment to the address bar.
+       - [data-scroll-to="id"] buttons (x-site.button href="#id" renders one) scroll to #id.
+       - Same-page a[href="#id"] links still in editor content (blog TOCs) or the skip link
+         scroll the same way instead of navigating.
+       - a[data-scroll-target="id"] goes to another page's clean URL; the target is
+         remembered and scrolled to when that page loads.
+       - A URL that arrives with a #fragment (old links, bookmarks, Google "jump to") or
+         gains one later is scrolled to, then cleaned with history.replaceState.
+       Targets land 16px below the sticky header, measured at click time. */
+    function initCleanAnchors() {
+        var KEY = 'cbz-scroll-target';
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var header = $('[data-site-header]');
+        var scrollToId = function (id, smooth) {
+            var el = id ? document.getElementById(id) : null;
+            if (!el) return;
+            // Land just below the sticky header (its real height differs on phones and desktop),
+            // rather than stacking scroll-padding-top and scroll-mt-* offsets.
+            var offset = (header ? header.getBoundingClientRect().height : 0) + 16;
+            var top = el.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({ top: Math.max(0, top), behavior: smooth && !reduce ? 'smooth' : 'instant' });
+            // Move focus too, so keyboard and screen-reader users continue from the section.
+            if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) {
+                el.setAttribute('tabindex', '-1');
+                el.setAttribute('data-scroll-focus', '');
+            }
+            el.focus({ preventScroll: true });
+        };
+
+        var cleanUrl = function () {
+            if (window.location.hash && window.history && history.replaceState) {
+                history.replaceState(history.state, '', window.location.pathname + window.location.search);
+            }
+        };
+
+        var fromHash = function () {
+            var id = window.location.hash.slice(1);
+            try { id = decodeURIComponent(id); } catch (err) { /* keep raw */ }
+            return id;
+        };
+
+        document.addEventListener('click', function (e) {
+            if (e.defaultPrevented || !e.target.closest) return;
+            var el = e.target.closest('[data-scroll-to], a[href^="#"], a[data-scroll-target]');
+            if (!el) return;
+            if (el.tagName === 'A' && (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+
+            if (el.hasAttribute('data-scroll-target')) {
+                try { sessionStorage.setItem(KEY, el.getAttribute('data-scroll-target')); } catch (err) { /* private mode */ }
+                return; // let the browser follow the clean href
+            }
+            e.preventDefault();
+            var id = el.hasAttribute('data-scroll-to') ? el.getAttribute('data-scroll-to') : el.getAttribute('href').slice(1);
+            try { id = decodeURIComponent(id); } catch (err) { /* keep raw */ }
+            scrollToId(id, true);
+        });
+
+        window.addEventListener('hashchange', function () {
+            var id = fromHash();
+            cleanUrl();
+            scrollToId(id, true);
+        });
+
+        var target = window.location.hash ? fromHash() : null;
+        try {
+            target = target || sessionStorage.getItem(KEY);
+            sessionStorage.removeItem(KEY);
+        } catch (err) { /* private mode */ }
+        cleanUrl();
+        if (target) scrollToId(target, false);
+    }
+
     var ready = function (fn) {
         if (document.readyState !== 'loading') fn();
         else document.addEventListener('DOMContentLoaded', fn);
@@ -725,5 +798,6 @@
         initDeferredImages();
         initLocationDetect();
         initWhatsApp();
+        initCleanAnchors();
     });
 })();
