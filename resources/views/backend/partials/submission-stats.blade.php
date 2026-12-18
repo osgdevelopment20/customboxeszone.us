@@ -7,10 +7,10 @@
 @php
     $presets = ['today' => 'Today', 'yesterday' => 'Yesterday', '7d' => 'Last 7 days'];
     $comparison = [
-        'today' => 'vs yesterday',
+        'today' => 'vs yesterday by this time',
         'yesterday' => 'vs the day before',
-        '7d' => 'vs previous 7 days',
-    ][$range->key] ?? ('vs previous ' . $range->dayCount() . ' ' . \Illuminate\Support\Str::plural('day', $range->dayCount()));
+        '7d' => 'vs the 7 days before, to this time',
+    ][$range->key] ?? ('vs previous ' . $range->dayCount() . ' ' . \Illuminate\Support\Str::plural('day', $range->dayCount()) . ($range->isRunning() ? ', to this time' : ''));
 @endphp
 
 <div class="card">

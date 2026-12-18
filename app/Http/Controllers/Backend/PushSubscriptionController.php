@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PushSubscription;
 use App\Support\AdminAlerts;
 use App\Support\WebPush\WebPushCrypto;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -36,16 +37,24 @@ class PushSubscriptionController extends Controller
         // The browser script only sends this for the user who turned alerts
         // on in this browser (another user must opt in themselves), so an
         // existing row moving here means this user just opted in on it.
-        PushSubscription::updateOrCreate(
-            ['endpoint_hash' => $hash],
-            [
-                'user_id' => $request->user()->id,
-                'endpoint' => $data['endpoint'],
-                'public_key' => $data['keys']['p256dh'],
-                'auth_token' => $data['keys']['auth'],
-                'user_agent' => Str::limit((string) $request->userAgent(), 250, ''),
-            ],
-        );
+        $attributes = [
+            'user_id' => $request->user()->id,
+            'endpoint' => $data['endpoint'],
+            'public_key' => $data['keys']['p256dh'],
+            'auth_token' => $data['keys']['auth'],
+            'user_agent' => Str::limit((string) $request->userAgent(), 250, ''),
+        ];
+
+        try {
+            PushSubscription::updateOrCreate(['endpoint_hash' => $hash], $attributes);
+        } catch (QueryException $e) {
+            // Several dashboard tabs opening at once can race to insert the
+            // same browser; the loser just updates the row the winner made.
+            if ($e->getCode() !== '23000') {
+                throw $e;
+            }
+            PushSubscription::where('endpoint_hash', $hash)->update($attributes);
+        }
 
         // Lets logout turn alerts off for this browser (ForgetPushSubscriptionOnLogout).
         $request->session()->put('push_endpoint_hash', $hash);

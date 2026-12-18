@@ -4,7 +4,7 @@
             <div class="d-flex">
                 <!-- LOGO -->
                 <div class="navbar-brand-box horizontal-logo">
-                    <a href="#" class="logo logo-dark">
+                    <a href="{{ route('dashboard.home') }}" class="logo logo-dark" aria-label="Dashboard home">
                         <span class="logo-sm">
                             <img src="{{asset('g1g-logo.svg')}}" alt="" height="22">
                         </span>
@@ -13,7 +13,7 @@
                         </span>
                     </a>
 
-                    <a href="#" class="logo logo-light">
+                    <a href="{{ route('dashboard.home') }}" class="logo logo-light" aria-label="Dashboard home">
                         <span class="logo-sm">
                             <img src="{{asset('g1g-logo.svg')}}" alt="" height="22">
                         </span>
@@ -47,9 +47,12 @@
                     </button>
                 </div>
 
-                @if (config('webpush.public_key') && auth()->user()->canAny(['manage-queries', 'manage-orders']))
-                    {{-- Shown by assets/js/dashboard-alerts.js once it confirms browser support. --}}
+                @if (config('webpush.public_key'))
+                    {{-- Shown by assets/js/dashboard-alerts.js once it confirms browser support
+                         and data-can-alert; rendered for everyone so it can switch off a
+                         previous user's alerts on a shared browser. --}}
                     <div class="dropdown ms-1 header-item" id="dashboard-alerts" hidden
+                         data-can-alert="{{ auth()->user()->canAny(['manage-queries', 'manage-orders']) ? '1' : '0' }}"
                          data-vapid-key="{{ config('webpush.public_key') }}"
                          data-subscribe-url="{{ route('dashboard.push.subscribe') }}"
                          data-unsubscribe-url="{{ route('dashboard.push.unsubscribe') }}"

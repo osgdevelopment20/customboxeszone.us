@@ -14,6 +14,26 @@
     var supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
     if (!supported) return; // root stays hidden
 
+    var userId = root.getAttribute('data-user');
+    // Who turned alerts on in this browser. Another user signing in here
+    // finds them off and has to opt in themselves (shared computers).
+    var OWNER_KEY = 'dashboard-alerts-owner';
+
+    // Every dashboard user gets this element; only those allowed alerts get
+    // the bell. For everyone else, just switch off a previous user's alerts.
+    if (root.getAttribute('data-can-alert') !== '1') {
+        var owner = localStorage.getItem(OWNER_KEY);
+        if (owner && owner !== userId) {
+            navigator.serviceWorker.getRegistration('/dashboard/').then(function (registration) {
+                return registration && registration.pushManager.getSubscription();
+            }).then(function (subscription) {
+                localStorage.removeItem(OWNER_KEY);
+                return subscription && subscription.unsubscribe();
+            }).catch(function () {});
+        }
+        return;
+    }
+
     var vapidKey = root.getAttribute('data-vapid-key');
     var urls = {
         subscribe: root.getAttribute('data-subscribe-url'),
@@ -21,11 +41,7 @@
         test: root.getAttribute('data-test-url'),
     };
     var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content;
-    var userId = root.getAttribute('data-user');
     var sessionKey = root.getAttribute('data-session');
-    // Who turned alerts on in this browser. Another user signing in here
-    // finds them off and has to opt in themselves (shared computers).
-    var OWNER_KEY = 'dashboard-alerts-owner';
     var icon = root.querySelector('[data-alerts-icon]');
     var statusText = root.querySelector('[data-alerts-status]');
     var help = root.querySelector('[data-alerts-help]');
@@ -127,6 +143,10 @@
             }
             return post(urls.subscribe, subscription.toJSON()).then(function () {
                 sessionStorage.setItem(marker, '1');
+                render('on');
+            }, function () {
+                // The browser is still subscribed; the server copy will be
+                // re-sent on the next page load.
                 render('on');
             });
         }).catch(function () { render('off'); });

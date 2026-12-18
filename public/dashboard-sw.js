@@ -37,13 +37,14 @@ self.addEventListener('notificationclick', (event) => {
         return;
     }
 
+    // Focus a tab already showing this record; otherwise open a new one.
+    // Never navigate an existing tab: it may hold unsaved edits.
     event.waitUntil((async () => {
         const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        const dashboardTab = windows.find((client) => new URL(client.url).pathname.startsWith('/dashboard'));
+        const sameRecord = windows.find((client) => client.url === url.href);
 
-        if (dashboardTab) {
-            await dashboardTab.focus();
-            return dashboardTab.navigate(url.href);
+        if (sameRecord) {
+            return sameRecord.focus();
         }
 
         return self.clients.openWindow(url.href);

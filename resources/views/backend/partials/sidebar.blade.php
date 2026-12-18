@@ -3,7 +3,7 @@
     <!-- LOGO -->
     <div class="navbar-brand-box">
         <!-- Dark Logo-->
-        <a href="" class="logo logo-dark">
+        <a href="{{ route('dashboard.home') }}" class="logo logo-dark" aria-label="Dashboard home">
             <span class="logo-sm">
                 <img src="{{asset('logo.svg')}}" alt="" height="30">
             </span>
@@ -12,7 +12,7 @@
             </span>
         </a>
         <!-- Light Logo-->
-        <a href="" class="logo logo-light">
+        <a href="{{ route('dashboard.home') }}" class="logo logo-light" aria-label="Dashboard home">
             <span class="logo-sm">
                 <img src="{{asset('logo.svg')}}" alt="" height="30">
             </span>
@@ -32,6 +32,12 @@
             </div>
             <ul class="navbar-nav" id="navbar-nav">
                 <li class="menu-title"><span data-key="t-menu">Menu</span></li>
+
+                <li class="nav-item">
+                    <a class="nav-link menu-link {{ request()->routeIs('dashboard.home') ? 'active' : '' }}" href="{{ route('dashboard.home') }}">
+                        <i class="ri-dashboard-2-line"></i> <span data-key="t-dashboard">Dashboard</span>
+                    </a>
+                </li>
                 
                 @can('manage-users')
                 <li class="nav-item">

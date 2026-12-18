@@ -75,12 +75,27 @@ class ReportRangeTest extends TestCase
         $this->assertSame('today', ReportRange::fromRequest(['range' => 'decade'], $this->now)->key);
     }
 
-    public function test_previous_is_the_same_length_immediately_before()
+    public function test_previous_of_a_finished_range_is_the_full_period_before()
     {
-        $previous = ReportRange::fromRequest(['range' => '7d'], $this->now)->previous();
-        $this->assertSame(['from' => '2026-12-05', 'to' => '2026-12-11'], $previous->listQuery());
+        $previous = ReportRange::fromRequest(['range' => 'yesterday'], $this->now)->previous();
+        $this->assertSame(['from' => '2026-12-16', 'to' => '2026-12-16'], $previous->listQuery());
+        $this->assertSame('2026-12-16 23:59:59', $previous->end->format('Y-m-d H:i:s'));
 
-        $previousDay = ReportRange::fromRequest([], $this->now)->previous();
-        $this->assertSame(['from' => '2026-12-17', 'to' => '2026-12-17'], $previousDay->listQuery());
+        $custom = ReportRange::fromRequest(['range' => 'custom', 'from' => '2026-11-01', 'to' => '2026-11-30'], $this->now)->previous();
+        $this->assertSame(['from' => '2026-10-02', 'to' => '2026-10-31'], $custom->listQuery());
+    }
+
+    public function test_previous_of_a_running_range_stops_at_the_same_time_of_day()
+    {
+        // $this->now is 22:00 on Dec 18 in New York.
+        $today = ReportRange::fromRequest([], $this->now);
+        $this->assertTrue($today->isRunning());
+        $previousDay = $today->previous();
+        $this->assertSame('2026-12-17 00:00:00', $previousDay->start->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-12-17 22:00:00', $previousDay->end->format('Y-m-d H:i:s'));
+
+        $previousWeek = ReportRange::fromRequest(['range' => '7d'], $this->now)->previous();
+        $this->assertSame('2026-12-05 00:00:00', $previousWeek->start->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-12-11 22:00:00', $previousWeek->end->format('Y-m-d H:i:s'));
     }
 }

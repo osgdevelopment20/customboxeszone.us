@@ -21,6 +21,7 @@ final class ReportRange
         public readonly string $key,
         public readonly CarbonImmutable $start,
         public readonly CarbonImmutable $end,
+        private readonly CarbonImmutable $asOf,
     ) {
     }
 
@@ -36,20 +37,20 @@ final class ReportRange
 
         switch ($query['range'] ?? 'today') {
             case 'yesterday':
-                return self::days('yesterday', $today->subDay(), $today->subDay());
+                return self::days('yesterday', $today->subDay(), $today->subDay(), $now);
             case '7d':
-                return self::days('7d', $today->subDays(6), $today);
+                return self::days('7d', $today->subDays(6), $today, $now);
             case 'custom':
                 $from = self::parseDate($query['from'] ?? null);
                 $to = self::parseDate($query['to'] ?? null);
 
                 if ($from && $to && $from->lte($to)) {
-                    return self::days('custom', $from, $to);
+                    return self::days('custom', $from, $to, $now);
                 }
                 break;
         }
 
-        return self::days('today', $today, $today);
+        return self::days('today', $today, $today, $now);
     }
 
     /**
@@ -63,13 +64,28 @@ final class ReportRange
     }
 
     /**
-     * The window of equal length immediately before this one.
+     * The window of equal length immediately before this one. When this one
+     * is still running (it includes today), the previous one is cut at the
+     * same time of day, so "today so far" compares with "yesterday by now".
      */
     public function previous(): self
     {
         $days = $this->dayCount();
+        $previous = self::days('custom', $this->start->subDays($days), $this->start->subDay(), $this->asOf);
 
-        return self::days('custom', $this->start->subDays($days), $this->start->subDay());
+        if ($this->isRunning()) {
+            return new self('custom', $previous->start, $this->asOf->subDays($days), $this->asOf);
+        }
+
+        return $previous;
+    }
+
+    /**
+     * True while the window includes the present moment.
+     */
+    public function isRunning(): bool
+    {
+        return $this->asOf->between($this->start, $this->end);
     }
 
     public function dayCount(): int
@@ -120,9 +136,9 @@ final class ReportRange
         return ['from' => $this->start->toDateString(), 'to' => $this->end->toDateString()];
     }
 
-    private static function days(string $key, CarbonImmutable $start, CarbonImmutable $end): self
+    private static function days(string $key, CarbonImmutable $start, CarbonImmutable $end, CarbonImmutable $asOf): self
     {
-        return new self($key, $start->startOfDay(), $end->endOfDay());
+        return new self($key, $start->startOfDay(), $end->endOfDay(), $asOf);
     }
 
     private static function parseDate($value): ?CarbonImmutable
