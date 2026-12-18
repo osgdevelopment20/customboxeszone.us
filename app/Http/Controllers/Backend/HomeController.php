@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\Contact;
 use App\Models\User;
+use App\Support\DashboardStats;
+use App\Support\ReportRange;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -21,9 +23,14 @@ class HomeController extends Controller
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('backend.index');
+        $range = ReportRange::fromRequest($request->query());
+
+        return view('backend.index', [
+            'range' => $range,
+            'stats' => DashboardStats::for($request->user(), $range),
+        ]);
     }
 
     public function Profile()

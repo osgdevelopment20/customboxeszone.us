@@ -8,6 +8,7 @@
 
             <div class="card widget widget-stats">
                 <div class="card-body">
+                    @include('backend.partials.date-filter-banner')
                     {!! $dataTable->table() !!}
                 </div>
             </div>

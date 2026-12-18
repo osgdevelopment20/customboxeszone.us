@@ -20,6 +20,7 @@
 <script src="{{asset('backend/assets/codemirror-javascript.js')}}"></script>
 <!-- prismjs plugin -->
 <script src="{{asset('backend/assets/libs/prismjs/prism.js')}}"></script>
+<script src="{{ asset('assets/js/dashboard-alerts.js') }}?v={{ @filemtime(public_path('assets/js/dashboard-alerts.js')) }}" defer></script>
 
 {{--<script>--}}
 {{--    $('#datepicker-range').daterangepicker(options, function(start, end, label)--}}
