@@ -31,10 +31,13 @@ class PushSubscriptionController extends Controller
             throw ValidationException::withMessages(['keys' => 'The browser sent invalid subscription keys.']);
         }
 
-        // A browser keeps its endpoint across logins, so the row moves to
-        // whoever turned alerts on most recently.
+        $hash = PushSubscription::hashEndpoint($data['endpoint']);
+
+        // The browser script only sends this for the user who turned alerts
+        // on in this browser (another user must opt in themselves), so an
+        // existing row moving here means this user just opted in on it.
         PushSubscription::updateOrCreate(
-            ['endpoint_hash' => PushSubscription::hashEndpoint($data['endpoint'])],
+            ['endpoint_hash' => $hash],
             [
                 'user_id' => $request->user()->id,
                 'endpoint' => $data['endpoint'],
@@ -43,6 +46,9 @@ class PushSubscriptionController extends Controller
                 'user_agent' => Str::limit((string) $request->userAgent(), 250, ''),
             ],
         );
+
+        // Lets logout turn alerts off for this browser (ForgetPushSubscriptionOnLogout).
+        $request->session()->put('push_endpoint_hash', $hash);
 
         return response()->json(['subscribed' => true]);
     }
@@ -62,7 +68,14 @@ class PushSubscriptionController extends Controller
     {
         $sent = $alerts->sendTest($request->user());
 
-        return response()->json(['sent' => $sent], $sent ? 200 : 422);
+        if (! $sent) {
+            return response()->json([
+                'sent' => 0,
+                'message' => 'No browser accepted it. Turn alerts off and on again, then retry.',
+            ], 422);
+        }
+
+        return response()->json(['sent' => $sent]);
     }
 
     private function isAllowedEndpoint(string $endpoint): bool

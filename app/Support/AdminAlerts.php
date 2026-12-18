@@ -46,10 +46,14 @@ class AdminAlerts
                 return;
             }
 
+            // Same checks the dashboard applies: can still sign in to it, and can open this list.
             $permission = SubmissionTypes::all()[$key]['permission'];
             $subscriptions = PushSubscription::query()
                 ->whereIn('user_id', User::permission($permission)->select('users.id'))
-                ->get();
+                ->with('user')
+                ->get()
+                ->filter(fn (PushSubscription $s) => $s->user && $s->user->can('view-dashboard') && $s->user->can($permission))
+                ->values();
 
             $this->deliver($subscriptions, $payload);
         } catch (Throwable $e) {

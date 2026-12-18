@@ -47,6 +47,33 @@ class AdminAlertsTest extends TestCase
         $this->assertSame(route('dashboard.query.view', $quote->id), $payload['url']);
     }
 
+    public function test_users_without_dashboard_access_are_not_alerted()
+    {
+        $noDashboard = $this->subscribe($this->userWith(['manage-queries']));
+        $allowed = $this->subscribe($this->userWith(['view-dashboard', 'manage-queries']));
+
+        app(AdminAlerts::class)->notify($this->unsavedQuote());
+
+        $this->assertContains($allowed->id, $this->sender->calls[0][0]);
+        $this->assertNotContains($noDashboard->id, $this->sender->calls[0][0]);
+    }
+
+    public function test_signing_out_turns_alerts_off_for_that_browser_only()
+    {
+        $user = $this->userWith(['view-dashboard', 'manage-queries']);
+        $otherBrowser = $this->subscribe($user);
+        $keys = $this->browserKeys();
+        $endpoint = 'https://fcm.googleapis.com/fcm/send/shared-pc';
+
+        $this->actingAs($user)
+            ->postJson(route('dashboard.push.subscribe'), ['endpoint' => $endpoint, 'keys' => $keys])
+            ->assertOk();
+        $this->post(route('logout'));
+
+        $this->assertNull(PushSubscription::where('endpoint_hash', PushSubscription::hashEndpoint($endpoint))->first());
+        $this->assertNotNull(PushSubscription::find($otherBrowser->id));
+    }
+
     public function test_cart_order_alert_waits_for_the_transaction_and_counts_items()
     {
         $this->subscribe($this->userWith(['view-dashboard', 'manage-orders']));
