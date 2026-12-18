@@ -96,6 +96,15 @@ class AdminAlertsTest extends TestCase
         $this->assertSame('New order from X', $alerts->payloadFor(tap(new VariationQuote(['name' => 'X', 'quantity' => 1, 'referrer_page' => 'variation_quotes']), fn ($q) => $q->id = 9))['title']);
     }
 
+    public function test_order_alert_names_the_product()
+    {
+        $order = new VariationQuote(['name' => 'X', 'quantity' => 100, 'referrer_page' => 'variation_quotes']);
+        $order->id = 9;
+        $order->setRelation('product', (new \App\Models\Product())->forceFill(['product_name' => 'Kraft Mailer Box']));
+
+        $this->assertSame('Kraft Mailer Box · Qty 100', app(AdminAlerts::class)->payloadFor($order)['body']);
+    }
+
     public function test_expired_browsers_are_removed_and_delivered_ones_stamped()
     {
         $user = $this->userWith(['view-dashboard', 'manage-queries']);

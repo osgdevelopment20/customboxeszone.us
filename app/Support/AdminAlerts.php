@@ -101,7 +101,7 @@ class AdminAlerts
                 . ', ' . number_format((int) $record->total_quantity) . ' units';
         } elseif ($record instanceof VariationQuote) {
             $title = 'New order from ' . $name;
-            $product = optional($record->product)->name;
+            $product = optional($record->product)->product_name;
             $body = trim(($product ? $product . ' · ' : '') . 'Qty ' . $record->quantity);
         } elseif ($record instanceof Quote) {
             $title = 'New query from ' . $name;

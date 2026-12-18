@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 final class SubmissionTypes
 {
     /**
-     * @return array<string, array{label: string, model: class-string<Model>, where?: array<string, mixed>, permission: string, list_route: string, icon: string}>
+     * @return array<string, array{label: string, model: class-string<Model>, where?: array<string, mixed>, with?: string[], permission: string, list_route: string, icon: string}>
      */
     public static function all(): array
     {
@@ -32,6 +32,7 @@ final class SubmissionTypes
                 'model' => VariationQuote::class,
                 // The Orders list only shows product-page quotes; count the same rows.
                 'where' => ['referrer_page' => 'variation_quotes'],
+                'with' => ['product'],
                 'permission' => 'manage-orders',
                 'list_route' => 'dashboard.orders.index',
                 'icon' => 'ri-luggage-cart-line',

@@ -56,6 +56,39 @@ class DashboardStatsTest extends TestCase
             ->assertSee('Yesterday');
     }
 
+    public function test_cards_carry_the_ranges_rows_newest_first()
+    {
+        $now = CarbonImmutable::parse('2020-03-10 20:00:00', 'UTC');
+        $range = ReportRange::fromRequest(['range' => 'today'], $now);
+        $older = $this->makeQuote('2020-03-10 13:00:00');
+        $newer = $this->makeQuote('2020-03-10 15:00:00');
+        $this->makeQuote('2020-03-09 15:00:00'); // previous day: not listed
+
+        $user = $this->userWith(['view-dashboard', 'manage-queries']);
+        $rows = collect(DashboardStats::for($user, $range))->firstWhere('key', 'queries')['rows'];
+
+        $this->assertSame([$newer->id, $older->id], $rows->pluck('id')->all());
+    }
+
+    public function test_dashboard_home_shows_todays_submissions_in_tabs()
+    {
+        $quote = $this->makeQuote(now()->toDateTimeString());
+        $user = $this->userWith(['view-dashboard', 'manage-queries', 'manage-orders']);
+
+        $this->actingAs($user)
+            ->get(route('dashboard.home'))
+            ->assertOk()
+            ->assertSee('role="tablist"', false)
+            ->assertSee('lead@example.com')
+            ->assertSee(route('dashboard.query.view', $quote->id));
+
+        $editor = $this->userWith(['view-dashboard']);
+        $this->actingAs($editor)
+            ->get(route('dashboard.home'))
+            ->assertOk()
+            ->assertDontSee('role="tablist"', false);
+    }
+
     public function test_list_ajax_is_narrowed_by_the_card_dates()
     {
         $inRange = $this->makeQuote('2020-03-10 15:00:00');

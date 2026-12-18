@@ -16,5 +16,6 @@
 
     @if (count($stats))
         @include('backend.partials.submission-stats', ['stats' => $stats, 'range' => $range])
+        @include('backend.partials.submission-tables', ['stats' => $stats, 'range' => $range])
     @endif
 @endsection
