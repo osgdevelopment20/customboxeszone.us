@@ -97,7 +97,7 @@ class QuoteDataTable extends BaseDataTable
      */
     public function query(Quote $model): QueryBuilder
     {
-        return $model->newQuery()->latest();
+        return $this->applyDateFilter($model->newQuery()->latest());
     }
 
     /**

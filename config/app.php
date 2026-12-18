@@ -75,6 +75,10 @@ return [
 
     'timezone' => 'UTC',
 
+    // Where the team works: the dashboard's "today"/"yesterday" counts and
+    // date filters are measured here. Stored timestamps stay in UTC.
+    'business_timezone' => env('BUSINESS_TIMEZONE', 'America/New_York'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

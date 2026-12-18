@@ -43,10 +43,10 @@ class VariationQuoteDataTable extends BaseDataTable
      */
     public function query(VariationQuote $model): QueryBuilder
     {
-        return $model->newQuery()
+        return $this->applyDateFilter($model->newQuery()
             ->where('referrer_page', 'variation_quotes')
             ->with(['product', 'variation'])
-            ->latest();
+            ->latest());
     }
 
     /**

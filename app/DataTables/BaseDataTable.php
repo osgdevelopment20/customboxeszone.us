@@ -2,6 +2,7 @@
 
 namespace App\DataTables;
 
+use App\Support\ReportRange;
 use Yajra\DataTables\Services\DataTable;
 
 class BaseDataTable extends DataTable
@@ -51,4 +52,19 @@ class BaseDataTable extends DataTable
         return $query->where($column, (int) $status);
     }
 
+    /**
+     * Narrow a query to the ?from=&to= dates the dashboard cards link with
+     * (inclusive, measured in the business timezone). Ignored unless both
+     * dates are present and valid. minifiedAjax() reuses the page's full URL,
+     * so the dates reach every AJAX draw without extra JS.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    protected function applyDateFilter($query, string $column = 'created_at')
+    {
+        $range = ReportRange::fromDates($this->request()->get('from'), $this->request()->get('to'));
+
+        return $range ? $query->whereBetween($column, $range->utcBounds()) : $query;
+    }
 }

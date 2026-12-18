@@ -54,7 +54,7 @@ class CartOrderDataTable extends BaseDataTable
      */
     public function query(CartOrder $model): QueryBuilder
     {
-        return $model->newQuery()->latest();
+        return $this->applyDateFilter($model->newQuery()->latest());
     }
 
     /**
