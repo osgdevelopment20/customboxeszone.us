@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Backend\bannerController;
+use App\Http\Controllers\Backend\PushSubscriptionController;
 use App\Http\Controllers\Backend\BlogController;
 use App\Http\Controllers\Backend\CampaignController;
 use App\Http\Controllers\Backend\VariationQuoteController;
@@ -148,6 +149,13 @@ Route::middleware(['auth', 'dashboard', 'permission:manage-products'])->group(fu
 Route::group(['namespace' => 'backend', 'as' => 'dashboard.', 'prefix' => 'dashboard', 'middleware' => ['auth', 'dashboard']], function () {
 
     Route::get('/home', [HomeController::class, 'index'])->name('home');
+
+    // Browser alerts for new submissions (the bell in the top bar).
+    Route::group(['prefix' => 'push-subscriptions', 'as' => 'push.', 'middleware' => 'throttle:20,1'], function () {
+        Route::post('/', [PushSubscriptionController::class, 'store'])->name('subscribe');
+        Route::post('/delete', [PushSubscriptionController::class, 'destroy'])->name('unsubscribe');
+        Route::post('/test', [PushSubscriptionController::class, 'test'])->middleware('throttle:5,1')->name('test');
+    });
 
     // marketing-contacts Routes
     Route::group(['prefix' => 'marketing-contacts', 'as' => 'marketing-contact.', 'middleware' => 'permission:manage-marketing'], function () {
