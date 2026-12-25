@@ -26,16 +26,19 @@ class Category extends Model implements HasMedia
 
     public function registerMediaConversions(Media $media = null): void
     {
+        // nonOptimized(): the optimizer chain shells out via proc_open, which the host disables.
 
         $this->addMediaConversion('dropdown-icon')
             ->fit(Manipulations::FIT_CONTAIN, 50, 50)
             ->nonQueued()
+            ->nonOptimized()
             ->format('webp')
             ->quality(100);
 
         $this->addMediaConversion('homepage')
             ->fit(Manipulations::FIT_CONTAIN, 600, 250)
             ->nonQueued()
+            ->nonOptimized()
             ->format('webp')
             ->quality(100);
 
@@ -43,6 +46,7 @@ class Category extends Model implements HasMedia
         $this->addMediaConversion('l')
             ->fit(Manipulations::FIT_CONTAIN, 440, 440)
             ->nonQueued()
+            ->nonOptimized()
             ->format('webp')
             ->quality(100);
 

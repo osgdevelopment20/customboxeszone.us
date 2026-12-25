@@ -54,10 +54,12 @@ class Product extends Model implements HasMedia
 
     public function registerMediaConversions(Media $media = null): void
     {
+        // nonOptimized(): the optimizer chain shells out via proc_open, which the host disables.
 
         $this->addMediaConversion('s')
             ->fit(Manipulations::FIT_CONTAIN, 280, 280)
             ->nonQueued()
+            ->nonOptimized()
             ->format('webp')
             ->quality(100);
 
@@ -65,6 +67,7 @@ class Product extends Model implements HasMedia
         $this->addMediaConversion('l')
             ->fit(Manipulations::FIT_CONTAIN, 590, 590)
             ->nonQueued()
+            ->nonOptimized()
             ->format('webp')
             ->quality(100);
     }
