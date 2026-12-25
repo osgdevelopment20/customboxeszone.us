@@ -33,9 +33,11 @@ class Blog extends Model implements HasMedia
 
     public function registerMediaConversions(Media $media = null): void
     {
+        // nonOptimized(): the optimizer chain shells out via proc_open, which the host disables.
         $this->addMediaConversion('resized')
             ->fit(Manipulations::FIT_CONTAIN, 800, 400)
-            ->nonQueued();
+            ->nonQueued()
+            ->nonOptimized();
     }
 
     public function getBlogImageUrlAttribute(): ?string
